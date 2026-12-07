@@ -10,8 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import importlib.util
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 
@@ -52,6 +54,26 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
+
+_vercel_url = os.environ.get('VERCEL_URL', '').strip()
+if _vercel_url:
+    if _vercel_url not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_vercel_url)
+    _vercel_origin = f'https://{_vercel_url}'
+    if _vercel_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_vercel_origin)
+
+if os.environ.get('VERCEL'):
+    if '.vercel.app' not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append('.vercel.app')
+    if 'https://*.vercel.app' not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append('https://*.vercel.app')
+
 
 # Application definition
 
@@ -68,8 +90,15 @@ INSTALLED_APPS = [
     'dashboard',
 ]
 
+_HAS_WHITENOISE = importlib.util.find_spec('whitenoise') is not None
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    *(
+        ['whitenoise.middleware.WhiteNoiseMiddleware']
+        if _HAS_WHITENOISE
+        else []
+    ),
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -103,7 +132,34 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-if os.environ.get('PGDATABASE') and os.environ.get('PGHOST'):
+def _postgres_from_url(db_url: str) -> dict:
+    parsed = urlparse(db_url)
+    query = parse_qs(parsed.query)
+    sslmode = query.get('sslmode', [os.environ.get('PGSSLMODE', 'require')])[0]
+    port = str(parsed.port or 5432)
+    options: dict = {'sslmode': sslmode}
+    # Supabase Transaction Pooler (port 6543) requires disabling server-side prepared statements in psycopg 3
+    if port == '6543':
+        conn_max_age = 0
+        options['prepare_threshold'] = None
+    else:
+        conn_max_age = int(os.environ.get('DB_CONN_MAX_AGE', '60'))
+    return {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': parsed.path.lstrip('/'),
+        'USER': unquote(parsed.username or ''),
+        'PASSWORD': unquote(parsed.password or ''),
+        'HOST': parsed.hostname or '',
+        'PORT': port,
+        'CONN_MAX_AGE': conn_max_age,
+        'OPTIONS': options,
+    }
+
+
+_database_url = os.environ.get('DATABASE_URL', '').strip()
+if _database_url.startswith(('postgres://', 'postgresql://')):
+    DATABASES = {'default': _postgres_from_url(_database_url)}
+elif os.environ.get('PGDATABASE') and os.environ.get('PGHOST'):
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
@@ -112,16 +168,21 @@ if os.environ.get('PGDATABASE') and os.environ.get('PGHOST'):
             'PASSWORD': os.environ.get('PGPASSWORD', ''),
             'HOST': os.environ['PGHOST'],
             'PORT': os.environ.get('PGPORT', '5432'),
+            'CONN_MAX_AGE': 60,
             'OPTIONS': {'sslmode': os.environ.get('PGSSLMODE', 'require')},
         }
     }
-else:
+elif DEBUG:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
+else:
+    raise ImproperlyConfigured(
+        'Production deployment requires an external PostgreSQL database (set DATABASE_URL or PGHOST/PGDATABASE). SQLite is disabled when DEBUG=False.'
+    )
 
 
 # Password validation
@@ -162,6 +223,38 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+# Supabase Storage (server-side only — never expose service-role key to frontend)
+SUPABASE_URL = os.environ.get('SUPABASE_URL', '').strip().rstrip('/')
+SUPABASE_SERVICE_ROLE_KEY = os.environ.get('SUPABASE_SERVICE_ROLE_KEY', '').strip()
+SUPABASE_STORAGE_BUCKET = os.environ.get('SUPABASE_STORAGE_BUCKET', 'saree-images').strip() or 'saree-images'
+SUPABASE_STORAGE_PUBLIC = os.environ.get('SUPABASE_STORAGE_PUBLIC', 'False').lower() in ('1', 'true', 'yes')
+SUPABASE_SIGNED_URL_TTL = int(os.environ.get('SUPABASE_SIGNED_URL_TTL', '3600'))
+
+if SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
+    _DEFAULT_FILE_STORAGE = 'store.storage.SupabaseStorage'
+elif not DEBUG and os.environ.get('VERCEL'):
+    raise ImproperlyConfigured(
+        'Production Vercel deployment requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY for persistent saree-images storage.'
+    )
+else:
+    _DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
+
+STORAGES = {
+    'default': {
+        'BACKEND': _DEFAULT_FILE_STORAGE,
+    },
+    'staticfiles': {
+        'BACKEND': (
+            'whitenoise.storage.CompressedStaticFilesStorage'
+            if _HAS_WHITENOISE
+            else 'django.contrib.staticfiles.storage.StaticFilesStorage'
+        ),
+    },
+}
+
+if _HAS_WHITENOISE:
+    WHITENOISE_USE_FINDERS = True
+
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
@@ -199,6 +292,7 @@ else:
     }
 
 if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True

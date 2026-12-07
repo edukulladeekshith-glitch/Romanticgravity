@@ -1,7 +1,11 @@
+import json
+from unittest.mock import MagicMock, patch
+from django.core.files.base import ContentFile
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from store.models import Category, ContactInquiry, NewsletterSubscriber, Product
+from store.storage import SupabaseStorage
 
 
 class StorefrontCatalogTests(TestCase):
@@ -89,3 +93,61 @@ class StorefrontCatalogTests(TestCase):
         )
         self.assertEqual(res_c.status_code, 302)
         self.assertTrue(ContactInquiry.objects.filter(email='priya@example.com').exists())
+
+
+class SupabaseStorageTests(SimpleTestCase):
+    def _mock_response(self, status=200, payload=b'{}'):
+        resp = MagicMock()
+        resp.status = status
+        resp.read.return_value = payload
+        resp.__enter__.return_value = resp
+        resp.__exit__.return_value = False
+        return resp
+
+    def test_private_bucket_upload_and_cached_signed_url(self):
+        storage = SupabaseStorage(
+            supabase_url='https://exampleproj.supabase.co',
+            service_role_key='srv_dummy_key_for_unit_test',
+            bucket_name='saree-images',
+            is_public=False,
+            signed_url_ttl=3600,
+        )
+
+        with patch('store.storage.urlopen') as mock_urlopen:
+            mock_urlopen.side_effect = [
+                self._mock_response(404, b''),  # exists check in save()
+                self._mock_response(200, b'{"Key":"saree-images/products/kanjivaram.webp"}'),  # upload POST
+                self._mock_response(200, json.dumps({'signedURL': '/object/sign/saree-images/products/kanjivaram.webp?token=signed_tok_1'}).encode()),
+            ]
+
+            saved_name = storage.save('products/kanjivaram.webp', ContentFile(b'fake-webp-bytes'))
+            self.assertEqual(saved_name, 'products/kanjivaram.webp')
+
+            url1 = storage.url(saved_name)
+            url2 = storage.url(saved_name)  # served from TTL cache without extra HTTP call
+
+            self.assertEqual(
+                url1,
+                'https://exampleproj.supabase.co/storage/v1/object/sign/saree-images/products/kanjivaram.webp?token=signed_tok_1',
+            )
+            self.assertEqual(url1, url2)
+            self.assertNotIn('srv_dummy_key_for_unit_test', url1)
+            self.assertEqual(mock_urlopen.call_count, 3)
+
+    def test_public_bucket_url_and_delete(self):
+        storage = SupabaseStorage(
+            supabase_url='https://exampleproj.supabase.co',
+            service_role_key='srv_dummy_key_for_unit_test',
+            bucket_name='saree-images',
+            is_public=True,
+        )
+        self.assertEqual(
+            storage.url('banners/hero.jpg'),
+            'https://exampleproj.supabase.co/storage/v1/object/public/saree-images/banners/hero.jpg',
+        )
+        with patch('store.storage.urlopen') as mock_urlopen:
+            mock_urlopen.return_value = self._mock_response(200, b'{}')
+            storage.delete('banners/hero.jpg')
+            req = mock_urlopen.call_args[0][0]
+            self.assertEqual(req.get_method(), 'DELETE')
+            self.assertIn('/storage/v1/object/saree-images/banners/hero.jpg', req.full_url)
