@@ -1,5 +1,7 @@
 import json
+from pathlib import Path
 from unittest.mock import MagicMock, patch
+from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase
@@ -45,6 +47,16 @@ class StorefrontCatalogTests(TestCase):
         ]:
             resp = self.client.get(reverse(route_name))
             self.assertEqual(resp.status_code, 200, f'Failed route {route_name}')
+
+    def test_homepage_root_url_renders_storefront_not_404(self):
+        resp = self.client.get('/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Elegance Woven in Every Thread')
+        self.assertContains(resp, 'Best Sellers')
+        self.assertNotContains(resp, 'This Drape Could Not Be Found')
+
+        vercel_cfg = json.loads((Path(settings.BASE_DIR) / 'vercel.json').read_text(encoding='utf-8'))
+        self.assertNotIn('rewrites', vercel_cfg)
 
     def test_every_category_page_renders_with_products(self):
         for cat in Category.objects.filter(is_active=True):
