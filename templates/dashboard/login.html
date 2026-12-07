@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section-pad">
+  <div class="container" style="max-width:460px;">
+    <div class="filter-panel" style="padding:32px;border-color:var(--gold);">
+      <div class="section-eyebrow">Protected Access</div>
+      <h1 class="section-title" style="font-size:2rem;margin-bottom:8px;">Store Admin Login</h1>
+      <p style="color:var(--muted);font-size:0.88rem;margin-bottom:20px;">Sign in with a staff/administrator account to manage products, categories, discounts, orders, and WhatsApp settings.</p>
+
+      <form method="post" action="{% url 'dashboard:login' %}">
+        {% csrf_token %}
+        <div style="margin-bottom:14px;">
+          <label class="filter-label" for="adm_user">Staff Username</label>
+          <input type="text" id="adm_user" name="username" required class="form-control">
+        </div>
+        <div style="margin-bottom:18px;">
+          <label class="filter-label" for="adm_pw">Password</label>
+          <input type="password" id="adm_pw" name="password" required class="form-control">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In to Admin</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

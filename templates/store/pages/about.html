@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section-pad" style="background:var(--maroon);color:var(--bg-ivory);border-bottom:2px solid var(--gold);">
+  <div class="container">
+    <div class="section-eyebrow" style="color:var(--gold);">Our Heritage</div>
+    <h1 style="color:var(--bg-ivory);font-size:clamp(2.2rem,4vw,3.3rem);margin-bottom:14px;">{{ site_settings.brand_name }} · {{ site_settings.tagline }}</h1>
+    <p style="max-width:720px;color:rgba(250,246,239,0.9);">Crafted to celebrate Indian artistry, heirloom craftsmanship, and modern grace across every weave, colour, and occasion.</p>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container grid-2" style="align-items:center;gap:40px;">
+    <div>
+      <h2 class="section-title" style="margin-bottom:14px;">Honouring Tradition With Transparency</h2>
+      <p>Every saree collection at {{ site_settings.brand_name }} is thoughtfully organised across fabric, celebration, regional craft, and design so brides, families, and patrons can find their ideal drape effortlessly.</p>
+      <p>We uphold strict craft transparency: unverified sample catalogue entries never claim certified handloom provenance until inventory verification is completed by the atelier administrator.</p>
+      <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="{% url 'store:shop' %}" class="btn btn-primary">Explore All Sarees</a>
+        <a href="{% url 'store:contact' %}" class="btn btn-outline">Connect With Concierge</a>
+      </div>
+    </div>
+    <div style="border:1px solid var(--gold);border-radius:8px;overflow:hidden;">
+      <img src="/static/images/banners/editorial-loom.svg" alt="Indian Saree Craftsmanship">
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,82 @@
+<aside class="filter-panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <h3 style="margin:0;font-size:1.35rem;color:var(--maroon);">Refine Sarees</h3>
+    <a href="{{ request.path }}" style="font-size:0.78rem;color:var(--burgundy);text-decoration:underline;">Reset</a>
+  </div>
+
+  <form method="get" action="{{ request.path }}">
+    {% if active_filters.q %}
+      <input type="hidden" name="q" value="{{ active_filters.q }}">
+    {% endif %}
+
+    <div class="filter-group">
+      <label class="filter-label" for="f_sort">Sort By</label>
+      <select name="sort" id="f_sort" class="form-select">
+        <option value="popularity" {% if active_filters.sort == 'popularity' %}selected{% endif %}>Popularity</option>
+        <option value="newest" {% if active_filters.sort == 'newest' %}selected{% endif %}>Newest First</option>
+        <option value="price_asc" {% if active_filters.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_desc" {% if active_filters.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label" for="f_fabric">By Fabric</label>
+      <select name="fabric" id="f_fabric" class="form-select">
+        <option value="">All Fabrics (24)</option>
+        {% for opt in fabric_options %}
+          <option value="{{ opt.slug }}" {% if active_filters.fabric == opt.slug %}selected{% endif %}>{{ opt.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label" for="f_occasion">By Occasion</label>
+      <select name="occasion" id="f_occasion" class="form-select">
+        <option value="">All Occasions (18)</option>
+        {% for opt in occasion_options %}
+          <option value="{{ opt.slug }}" {% if active_filters.occasion == opt.slug %}selected{% endif %}>{{ opt.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label" for="f_region">By Regional Speciality</label>
+      <select name="region" id="f_region" class="form-select">
+        <option value="">All Regions (20)</option>
+        {% for opt in region_options %}
+          <option value="{{ opt.slug }}" {% if active_filters.region == opt.slug %}selected{% endif %}>{{ opt.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label" for="f_design">By Design &amp; Work</label>
+      <select name="design" id="f_design" class="form-select">
+        <option value="">All Designs (20)</option>
+        {% for opt in design_options %}
+          <option value="{{ opt.slug }}" {% if active_filters.design == opt.slug %}selected{% endif %}>{{ opt.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label" for="f_colour">By Colour</label>
+      <select name="colour" id="f_colour" class="form-select">
+        <option value="">All Colours</option>
+        {% for col in colour_options %}
+          <option value="{{ col }}" {% if active_filters.colour == col %}selected{% endif %}>{{ col }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group" style="border-bottom:none;">
+      <label class="filter-label">Price Range (₹)</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input type="number" name="min_price" value="{{ active_filters.min_price }}" min="0" placeholder="Min ₹" class="form-control">
+        <input type="number" name="max_price" value="{{ active_filters.max_price }}" min="0" placeholder="Max ₹" class="form-control">
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width:100%;">Apply Filters</button>
+  </form>
+</aside>

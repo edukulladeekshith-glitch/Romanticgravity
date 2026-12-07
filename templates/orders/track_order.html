@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section-pad">
+  <div class="container" style="max-width:760px;">
+    <div class="section-eyebrow">Shipment Status</div>
+    <h1 class="section-title" style="margin-bottom:14px;">Track Your Order</h1>
+    <p style="color:var(--muted);margin-bottom:22px;">Enter your Order ID (e.g. <code>ORD-20261207-XXXXXX</code>) and the email address or phone number used at checkout.</p>
+
+    <form method="get" action="{% url 'orders:track_order' %}" class="filter-panel" style="margin-bottom:24px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;">
+        <div>
+          <label class="filter-label" for="t_ord">Order Number</label>
+          <input type="text" id="t_ord" name="order_number" value="{{ order_number }}" required placeholder="ORD-..." class="form-control">
+        </div>
+        <div>
+          <label class="filter-label" for="t_contact">Email or Phone</label>
+          <input type="text" id="t_contact" name="contact" value="{{ contact }}" placeholder="Email or last 6+ digits" class="form-control">
+        </div>
+        <button type="submit" class="btn btn-primary">Track</button>
+      </div>
+    </form>
+
+    {% if order %}
+      <div class="filter-panel" style="border-color:var(--gold);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <div>
+            <h2 style="margin:0;color:var(--maroon);">{{ order.order_number }}</h2>
+            <span style="font-size:0.85rem;color:var(--muted);">Placed {{ order.created_at|date:"d M Y, h:i A" }}</span>
+          </div>
+          <span class="pill-badge pill-discount" style="font-size:0.82rem;padding:8px 14px;">Status: {{ order.get_status_display }}</span>
+        </div>
+        <p style="font-size:0.92rem;">
+          <strong>Payment:</strong> {{ order.get_payment_method_display }} ({{ order.get_payment_status_display }})<br>
+          <strong>Destination:</strong> {{ order.city }}, {{ order.state }} – {{ order.pin_code }}<br>
+          {% if order.shipped_at %}<strong>Shipped At:</strong> {{ order.shipped_at|date:"d M Y, h:i A" }}<br>{% endif %}
+          {% if order.delivered_at %}<strong>Delivered At:</strong> {{ order.delivered_at|date:"d M Y, h:i A" }}{% endif %}
+        </p>
+      </div>
+    {% elif searched %}
+      <div class="alert alert-warning">No matching order was found for that Order ID and contact combination.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,328 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ seo_title|default:site_settings.brand_name }} · {{ site_settings.tagline }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ seo_description|default:'Luxury Indian sarees curated across Pure Silk, Kanjivaram, Banarasi, Cotton, Linen, Organza, and Regional Handloom-inspired weaves.' }}{% endblock %}">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/luxury.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <!-- 1. Announcement Bar -->
+  <div class="announcement-bar">
+    {{ site_settings.announcement_text }}
+  </div>
+
+  <!-- 2. Navigation Bar & Mega Menu -->
+  <header class="site-header">
+    <div class="container header-main">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button type="button" id="openMobileNav" class="icon-btn mobile-toggle" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <a href="{% url 'store:home' %}" class="brand-logo">
+          <span class="brand-logo-title">{{ site_settings.brand_name }}</span>
+          <span class="brand-logo-sub">{{ site_settings.tagline }}</span>
+        </a>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <div class="nav-item"><a class="nav-link" href="{% url 'store:home' %}">Home</a></div>
+        <div class="nav-item"><a class="nav-link" href="{% url 'store:shop' %}">All Sarees</a></div>
+
+        <div class="nav-item">
+          <a class="nav-link" href="{% url 'store:shop' %}#fabrics">By Fabric ▾</a>
+          <div class="mega-menu">
+            <div class="container mega-grid">
+              <div>
+                <p class="section-eyebrow">24 Signature Fabrics</p>
+                <div class="mega-links-cols">
+                  {% for cat in nav_fabric_cats %}
+                    <a class="mega-link" href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="mega-feature-card">
+                <img src="/static/images/banners/hero-luxury-saree.svg" alt="Luxury Silk Edit">
+                <div class="mega-feature-body">
+                  <p class="section-eyebrow" style="margin-bottom:4px;">Curated Showcase</p>
+                  <h4 style="margin:0 0 8px;">Premium Silk Collection</h4>
+                  <a href="{% url 'store:category_detail' 'premium-silk-collection' %}" class="btn btn-primary btn-sm">Explore Silks</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <a class="nav-link" href="{% url 'store:shop' %}#occasions">By Occasion ▾</a>
+          <div class="mega-menu">
+            <div class="container mega-grid">
+              <div>
+                <p class="section-eyebrow">18 Celebratory &amp; Daily Occasions</p>
+                <div class="mega-links-cols">
+                  {% for cat in nav_occasion_cats %}
+                    <a class="mega-link" href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="mega-feature-card">
+                <img src="/static/images/banners/category-default.svg" alt="Bridal & Festive Edit">
+                <div class="mega-feature-body">
+                  <p class="section-eyebrow" style="margin-bottom:4px;">Wedding Trousseau</p>
+                  <h4 style="margin:0 0 8px;">Bridal &amp; Reception Drapes</h4>
+                  <a href="{% url 'store:category_detail' 'bridal' %}" class="btn btn-primary btn-sm">Shop Bridal</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <a class="nav-link" href="{% url 'store:shop' %}#regions">By Region ▾</a>
+          <div class="mega-menu">
+            <div class="container mega-grid">
+              <div>
+                <p class="section-eyebrow">20 Regional Specialities</p>
+                <div class="mega-links-cols">
+                  {% for cat in nav_region_cats %}
+                    <a class="mega-link" href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="mega-feature-card">
+                <img src="/static/images/banners/editorial-loom.svg" alt="Regional Weaves">
+                <div class="mega-feature-body">
+                  <p class="section-eyebrow" style="margin-bottom:4px;">Heritage Looms</p>
+                  <h4 style="margin:0 0 8px;">Kanchipuram to Kasavu</h4>
+                  <a href="{% url 'store:category_detail' 'handloom' %}" class="btn btn-primary btn-sm">Explore Craft</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <a class="nav-link" href="{% url 'store:shop' %}#designs">By Design ▾</a>
+          <div class="mega-menu">
+            <div class="container mega-grid">
+              <div>
+                <p class="section-eyebrow">20 Artisan Works &amp; Motifs</p>
+                <div class="mega-links-cols">
+                  {% for cat in nav_design_cats %}
+                    <a class="mega-link" href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="mega-feature-card">
+                <img src="/static/images/banners/category-default.svg" alt="Design & Work">
+                <div class="mega-feature-body">
+                  <p class="section-eyebrow" style="margin-bottom:4px;">Craftsmanship</p>
+                  <h4 style="margin:0 0 8px;">Zari, Kalamkari &amp; Bandhani</h4>
+                  <a href="{% url 'store:category_detail' 'zari-work' %}" class="btn btn-primary btn-sm">View Zari Edit</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <a class="nav-link" href="{% url 'store:category_detail' 'exclusive-collection' %}">Collections ▾</a>
+          <div class="mega-menu">
+            <div class="container mega-grid">
+              <div>
+                <p class="section-eyebrow">15 Curated &amp; Price Collections</p>
+                <div class="mega-links-cols">
+                  {% for cat in nav_collection_cats %}
+                    <a class="mega-link" href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="mega-feature-card">
+                <img src="/static/images/banners/hero-luxury-saree.svg" alt="Exclusive Collections">
+                <div class="mega-feature-body">
+                  <p class="section-eyebrow" style="margin-bottom:4px;">Limited Runs</p>
+                  <h4 style="margin:0 0 8px;">Exclusive &amp; Best Sellers</h4>
+                  <a href="{% url 'store:category_detail' 'best-sellers' %}" class="btn btn-primary btn-sm">Shop Best Sellers</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-item"><a class="nav-link" href="{% url 'store:about' %}">About Us</a></div>
+        <div class="nav-item"><a class="nav-link" href="{% url 'store:contact' %}">Contact</a></div>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="toggleSearchBtn" class="icon-btn" aria-label="Search sarees" title="Search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <a href="{% if user.is_authenticated %}{% url 'orders:account' %}{% else %}{% url 'orders:login' %}{% endif %}" class="icon-btn" aria-label="My Account" title="Account">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </a>
+        <a href="{% url 'orders:wishlist' %}" class="icon-btn" aria-label="Wishlist" title="Wishlist">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          {% if wishlist_product_ids %}<span class="badge-count">{{ wishlist_product_ids|length }}</span>{% endif %}
+        </a>
+        <a href="{% url 'orders:cart' %}" class="icon-btn" aria-label="Shopping Bag" title="Shopping Bag">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="badge-count" data-cart-badge style="{% if cart_count == 0 %}display:none;{% endif %}">{{ cart_count }}</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Search Bar Dropdown -->
+    <div id="searchOverlay" class="search-overlay">
+      <div class="container">
+        <form action="{% url 'store:search' %}" method="get" class="search-bar-form">
+          <input type="search" name="q" value="{{ request.GET.q|default:'' }}" class="form-control" placeholder="Search by saree name, fabric (Kanjivaram, Organza), region, or SKU...">
+          <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobileDrawer" class="mobile-drawer" aria-hidden="true">
+    <div class="mobile-drawer-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <span class="font-serif" style="font-size:1.4rem;color:var(--maroon);font-weight:700;">{{ site_settings.brand_name }}</span>
+        <button type="button" id="closeMobileNav" class="icon-btn" aria-label="Close menu">✕</button>
+      </div>
+      <form action="{% url 'store:search' %}" method="get" style="display:flex;gap:6px;margin-bottom:16px;">
+        <input type="search" name="q" class="form-control" placeholder="Search sarees...">
+        <button type="submit" class="btn btn-primary btn-sm">Go</button>
+      </form>
+      <a class="mega-link" href="{% url 'store:home' %}">Home</a>
+      <a class="mega-link" href="{% url 'store:shop' %}">All Sarees</a>
+
+      <button type="button" class="mobile-acc-btn" data-target="mobFabric">By Fabric <span>+</span></button>
+      <div id="mobFabric" class="mobile-acc-body">
+        {% for cat in nav_fabric_cats %}<a class="mega-link" href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>{% endfor %}
+      </div>
+
+      <button type="button" class="mobile-acc-btn" data-target="mobOccasion">By Occasion <span>+</span></button>
+      <div id="mobOccasion" class="mobile-acc-body">
+        {% for cat in nav_occasion_cats %}<a class="mega-link" href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>{% endfor %}
+      </div>
+
+      <button type="button" class="mobile-acc-btn" data-target="mobRegion">By Region <span>+</span></button>
+      <div id="mobRegion" class="mobile-acc-body">
+        {% for cat in nav_region_cats %}<a class="mega-link" href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>{% endfor %}
+      </div>
+
+      <button type="button" class="mobile-acc-btn" data-target="mobDesign">By Design <span>+</span></button>
+      <div id="mobDesign" class="mobile-acc-body">
+        {% for cat in nav_design_cats %}<a class="mega-link" href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>{% endfor %}
+      </div>
+
+      <button type="button" class="mobile-acc-btn" data-target="mobCollections">Collections <span>+</span></button>
+      <div id="mobCollections" class="mobile-acc-body">
+        {% for cat in nav_collection_cats %}<a class="mega-link" href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>{% endfor %}
+      </div>
+
+      <div style="margin-top:16px;display:grid;gap:8px;">
+        <a class="mega-link" href="{% url 'store:about' %}">About Us</a>
+        <a class="mega-link" href="{% url 'store:contact' %}">Contact Us</a>
+        <a class="mega-link" href="{% url 'orders:track_order' %}">Track Order</a>
+        {% if user.is_staff %}
+          <a class="btn btn-gold btn-sm" href="{% url 'dashboard:overview' %}">Store Admin Dashboard</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if messages %}
+    <div class="container" style="margin-top:16px;">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <!-- 15. Premium Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="font-serif" style="font-size:1.8rem;color:var(--gold);font-weight:700;">{{ site_settings.brand_name }}</div>
+          <p style="font-size:0.85rem;color:#C6A15B;letter-spacing:0.12em;text-transform:uppercase;margin:4px 0 12px;">{{ site_settings.tagline }}</p>
+          <p style="font-size:0.9rem;color:#CFC5B9;">A luxury Indian saree house celebrating silk, cotton, and regional textile craftsmanship. Sample listings shown here are marked for pre-launch inventory replacement.</p>
+          <p style="font-size:0.84rem;color:#BFB3A5;">
+            <strong>Boutique:</strong> {{ site_settings.store_address }}<br>
+            <strong>Email:</strong> {{ site_settings.contact_email }}<br>
+            <strong>Phone:</strong> {{ site_settings.contact_phone }}<br>
+            <strong>Instagram:</strong> {{ site_settings.instagram_handle }}
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-heading">Curated Sarees</div>
+          <ul class="footer-links">
+            <li><a href="{% url 'store:shop' %}">All Sarees</a></li>
+            <li><a href="{% url 'store:category_detail' 'kanjivaram-silk' %}">Kanjivaram Silk</a></li>
+            <li><a href="{% url 'store:category_detail' 'banarasi-silk' %}">Banarasi Silk</a></li>
+            <li><a href="{% url 'store:category_detail' 'bridal' %}">Bridal Trousseau</a></li>
+            <li><a href="{% url 'store:category_detail' 'organza' %}">Organza &amp; Designer</a></li>
+            <li><a href="{% url 'store:category_detail' 'best-sellers' %}">Best Sellers</a></li>
+            <li><a href="{% url 'store:category_detail' 'new-arrivals' %}">New Arrivals</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-heading">Client Care &amp; Policies</div>
+          <ul class="footer-links">
+            <li><a href="{% url 'store:about' %}">Our Story</a></li>
+            <li><a href="{% url 'store:contact' %}">Contact Concierge</a></li>
+            <li><a href="{% url 'store:faq' %}">Frequently Asked Questions</a></li>
+            <li><a href="{% url 'orders:track_order' %}">Track Your Order</a></li>
+            <li><a href="{% url 'store:policy_shipping' %}">Shipping Policy</a></li>
+            <li><a href="{% url 'store:policy_returns' %}">Return &amp; Refund Policy</a></li>
+            <li><a href="{% url 'store:policy_privacy' %}">Privacy Policy</a></li>
+            <li><a href="{% url 'store:policy_terms' %}">Terms &amp; Conditions</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-heading">Account &amp; Store Admin</div>
+          <ul class="footer-links">
+            <li><a href="{% url 'orders:account' %}">My Account</a></li>
+            <li><a href="{% url 'orders:my_orders' %}">My Orders</a></li>
+            <li><a href="{% url 'orders:wishlist' %}">My Wishlist</a></li>
+            <li><a href="{% url 'orders:cart' %}">Shopping Bag</a></li>
+            <li><a href="{% url 'dashboard:overview' %}">Store Admin Dashboard</a></li>
+          </ul>
+          <div style="margin-top:16px;">
+            <a href="https://wa.me/{{ whatsapp_clean_number }}?text=Namaste!%20I%20would%20like%20personal%20styling%20assistance%20with%20your%20saree%20collection." target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">Chat on WhatsApp</a>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:20px;font-size:0.8rem;color:#A99E92;">
+        <span>© 2026 {{ site_settings.brand_name }} (Placeholder Brand). All rights reserved.</span>
+        <span>Secure Checkout · Razorpay Server-Verified &amp; Cash on Delivery</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Site-Wide Floating WhatsApp Concierge -->
+  <a href="https://wa.me/{{ whatsapp_clean_number }}?text=Namaste!%20I%20would%20like%20assistance%20choosing%20a%20saree." target="_blank" rel="noopener" class="whatsapp-float" aria-label="Order or enquire via WhatsApp">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.54 15.2L2 22l4.94-1.3A10 10 0 1 0 12 2zm5.42 14.12c-.23.64-1.33 1.22-1.85 1.3-.49.07-1.1.1-1.78-.11-.41-.13-.95-.31-1.63-.6-2.88-1.24-4.76-4.13-4.9-4.32-.14-.19-1.17-1.56-1.17-2.97s.74-2.1 1-2.39c.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.29-.12.58.17.29.75 1.23 1.61 2 1.11.99 2.04 1.3 2.33 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.64-.14.26.1 1.67.79 1.96.93.29.14.48.21.55.33.07.12.07.69-.16 1.33z"/></svg>
+    <span>WhatsApp Concierge</span>
+  </a>
+
+  <div id="globalToast" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script src="{% static 'js/storefront.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

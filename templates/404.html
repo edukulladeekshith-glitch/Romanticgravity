@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section-pad" style="text-align:center;">
+  <div class="container" style="max-width:620px;">
+    <div class="section-eyebrow">404 · Page Not Found</div>
+    <h1 class="section-title" style="margin-bottom:14px;">This Drape Could Not Be Found</h1>
+    <p style="color:var(--muted);margin-bottom:26px;">The saree or collection link you followed may have moved. Explore our full curated catalogue instead.</p>
+    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+      <a href="{% url 'store:home' %}" class="btn btn-primary">Return Home</a>
+      <a href="{% url 'store:shop' %}" class="btn btn-outline">Browse All Sarees</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block dash_content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+  <div>
+    <div class="section-eyebrow">Dynamic Taxonomy</div>
+    <h1 class="section-title" style="font-size:2rem;">Categories ({{ categories|length }})</h1>
+  </div>
+  <form method="get" style="display:flex;gap:8px;">
+    <select name="group" class="form-select" style="width:220px;">
+      <option value="">All 5 Groups</option>
+      {% for g_val, g_lbl in group_choices %}
+        <option value="{{ g_val }}" {% if group_filter == g_val %}selected{% endif %}>{{ g_lbl }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+  </form>
+</div>
+
+<div class="grid-2" style="grid-template-columns:1fr 1.6fr;gap:24px;align-items:start;">
+  <form method="post" enctype="multipart/form-data" class="filter-panel">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="save">
+    {% if edit_cat %}<input type="hidden" name="category_id" value="{{ edit_cat.id }}">{% endif %}
+    <h3 style="color:var(--maroon);margin-bottom:14px;">{% if edit_cat %}Edit Category: {{ edit_cat.name }}{% else %}Create Category{% endif %}</h3>
+
+    <div style="margin-bottom:12px;">
+      <label class="filter-label">Category Name *</label>
+      <input type="text" name="name" required value="{{ edit_cat.name|default:'' }}" class="form-control">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label class="filter-label">Slug (auto if blank)</label>
+      <input type="text" name="slug" value="{{ edit_cat.slug|default:'' }}" class="form-control">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 110px;gap:10px;margin-bottom:12px;">
+      <div>
+        <label class="filter-label">Group</label>
+        <select name="group" class="form-select">
+          {% for g_val, g_lbl in group_choices %}
+            <option value="{{ g_val }}" {% if edit_cat.group == g_val %}selected{% endif %}>{{ g_lbl }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="filter-label">Sort Order</label>
+        <input type="number" name="sort_order" value="{{ edit_cat.sort_order|default:0 }}" class="form-control">
+      </div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label class="filter-label">Description</label>
+      <textarea name="description" rows="2" class="form-control">{{ edit_cat.description|default:'' }}</textarea>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label class="filter-label">SEO Title</label>
+      <input type="text" name="seo_title" value="{{ edit_cat.seo_title|default:'' }}" class="form-control">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label class="filter-label">SEO Description</label>
+      <input type="text" name="seo_description" value="{{ edit_cat.seo_description|default:'' }}" class="form-control">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label class="filter-label">Upload Banner Image</label>
+      <input type="file" name="banner_image" accept="image/*" class="form-control">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label class="filter-label">Or Banner URL</label>
+      <input type="text" name="banner_url" value="{{ edit_cat.banner_url|default:'' }}" class="form-control">
+    </div>
+    <div style="display:flex;gap:16px;margin-bottom:16px;">
+      <label><input type="checkbox" name="is_active" {% if not edit_cat or edit_cat.is_active %}checked{% endif %}> Active</label>
+      <label><input type="checkbox" name="is_featured" {% if edit_cat.is_featured %}checked{% endif %}> Featured on Homepage</label>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="submit" class="btn btn-primary btn-sm">Save Category</button>
+      {% if edit_cat %}<a href="{% url 'dashboard:categories' %}" class="btn btn-outline btn-sm">Cancel Edit</a>{% endif %}
+    </div>
+  </form>
+
+  <div>
+    <table class="dash-table">
+      <thead><tr><th>Name</th><th>Group</th><th>Sarees</th><th>Order</th><th>Featured</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for cat in categories %}
+          <tr>
+            <td><strong>{{ cat.name }}</strong><br><code style="font-size:0.74rem;">{{ cat.slug }}</code></td>
+            <td>{{ cat.get_group_display }}</td>
+            <td>{{ cat.prod_count }}</td>
+            <td>{{ cat.sort_order }}</td>
+            <td>
+              <form method="post" style="margin:0;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="toggle_featured">
+                <input type="hidden" name="category_id" value="{{ cat.id }}">
+                <button type="submit" class="btn btn-outline btn-sm">{% if cat.is_featured %}★ Yes{% else %}No{% endif %}</button>
+              </form>
+            </td>
+            <td style="display:flex;gap:6px;">
+              <a href="{% url 'dashboard:categories' %}?edit={{ cat.id }}" class="btn btn-outline btn-sm">Edit</a>
+              <form method="post" style="margin:0;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="category_id" value="{{ cat.id }}">
+                <button type="submit" onclick="return confirm('Delete category {{ cat.name }}?')" class="btn btn-sm" style="color:#8E1B2B;background:none;">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section-pad-sm">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+      <div>
+        <div class="section-eyebrow">My Account</div>
+        <h1 class="section-title">Welcome, {{ profile.full_name }}</h1>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        {% if user.is_staff %}
+          <a href="{% url 'dashboard:overview' %}" class="btn btn-gold btn-sm">Store Admin Dashboard</a>
+        {% endif %}
+        <form action="{% url 'orders:logout' %}" method="post" style="margin:0;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="grid-2" style="gap:28px;align-items:start;">
+      <div class="filter-panel">
+        <h3 style="color:var(--maroon);margin-bottom:14px;">Profile &amp; Default Delivery Address</h3>
+        <form method="post" action="{% url 'orders:account' %}">
+          {% csrf_token %}
+          <div style="margin-bottom:12px;">
+            <label class="filter-label">Full Name</label>
+            <input type="text" name="full_name" value="{{ profile.full_name }}" class="form-control">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+            <div>
+              <label class="filter-label">Email</label>
+              <input type="email" name="email" value="{{ profile.email }}" class="form-control">
+            </div>
+            <div>
+              <label class="filter-label">Phone</label>
+              <input type="text" name="phone" value="{{ profile.phone }}" class="form-control">
+            </div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <label class="filter-label">Address</label>
+            <textarea name="default_address" rows="2" class="form-control">{{ profile.default_address }}</textarea>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;">
+            <input type="text" name="city" value="{{ profile.city }}" placeholder="City" class="form-control">
+            <input type="text" name="state" value="{{ profile.state }}" placeholder="State" class="form-control">
+            <input type="text" name="pin_code" value="{{ profile.pin_code }}" placeholder="PIN" class="form-control">
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Save Profile</button>
+        </form>
+      </div>
+
+      <div style="display:grid;gap:20px;">
+        <div class="filter-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h3 style="color:var(--maroon);margin:0;">Recent Orders</h3>
+            <a href="{% url 'orders:my_orders' %}" style="font-size:0.82rem;color:var(--burgundy);text-decoration:underline;">View All</a>
+          </div>
+          {% if orders %}
+            {% for order in orders %}
+              <div style="padding:10px 0;border-bottom:1px solid var(--bg-ivory-soft);display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <strong>{{ order.order_number }}</strong>
+                  <div style="font-size:0.8rem;color:var(--muted);">{{ order.created_at|date:"d M Y" }} · {{ order.get_status_display }}</div>
+                </div>
+                <div style="text-align:right;">
+                  <strong>₹{{ order.final_total|floatformat:2 }}</strong><br>
+                  <a href="{% url 'orders:order_confirmation' order.order_number %}" style="font-size:0.78rem;color:var(--maroon);text-decoration:underline;">Receipt</a>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p style="color:var(--muted);font-size:0.9rem;">No orders placed yet.</p>
+          {% endif %}
+        </div>
+
+        <div class="filter-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h3 style="color:var(--maroon);margin:0;">Saved Wishlist</h3>
+            <a href="{% url 'orders:wishlist' %}" style="font-size:0.82rem;color:var(--burgundy);text-decoration:underline;">View All</a>
+          </div>
+          {% if wishlist_items %}
+            <div style="display:grid;gap:8px;">
+              {% for w in wishlist_items %}
+                <a href="{{ w.product.get_absolute_url }}" style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bg-ivory-soft);">
+                  <img src="{{ w.product.primary_image_src }}" alt="{{ w.product.name }}" style="width:44px;height:56px;object-fit:cover;border-radius:4px;">
+                  <div style="flex:1;font-size:0.88rem;font-weight:600;">{{ w.product.name }}</div>
+                  <span style="color:var(--maroon);font-weight:700;">₹{{ w.product.effective_price|floatformat:0 }}</span>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p style="color:var(--muted);font-size:0.9rem;">No saved sarees yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

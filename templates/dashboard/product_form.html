@@ -1,0 +1,162 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block dash_content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+  <div>
+    <div class="section-eyebrow">Catalogue Editor</div>
+    <h1 class="section-title" style="font-size:2rem;">{% if product %}Edit: {{ product.name }}{% else %}Add New Saree{% endif %}</h1>
+  </div>
+  <a href="{% url 'dashboard:products' %}" class="btn btn-outline btn-sm">← Back to Products</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="filter-panel">
+  {% csrf_token %}
+  <div class="grid-2" style="gap:18px;margin-bottom:18px;">
+    <div>
+      <label class="filter-label">Product Name *</label>
+      <input type="text" name="name" required value="{{ product.name|default:'' }}" class="form-control">
+    </div>
+    <div>
+      <label class="filter-label">SKU *</label>
+      <input type="text" name="sku" required value="{{ product.sku|default:'' }}" class="form-control">
+    </div>
+    <div>
+      <label class="filter-label">URL Slug (auto if blank)</label>
+      <input type="text" name="slug" value="{{ product.slug|default:'' }}" class="form-control">
+    </div>
+    <div>
+      <label class="filter-label">Stock Quantity *</label>
+      <input type="number" name="stock" min="0" value="{{ product.stock|default:10 }}" class="form-control">
+    </div>
+  </div>
+
+  <div class="grid-4" style="gap:14px;margin-bottom:18px;">
+    <div>
+      <label class="filter-label">Base / Selling Price (₹) *</label>
+      <input type="number" step="0.01" name="price" required value="{{ product.price|default:'2499' }}" class="form-control">
+    </div>
+    <div>
+      <label class="filter-label">Original MRP (₹)</label>
+      <input type="number" step="0.01" name="compare_at_price" value="{{ product.compare_at_price|default:'' }}" class="form-control">
+    </div>
+    <div>
+      <label class="filter-label">Additional Discount Type</label>
+      <select name="discount_type" class="form-select">
+        <option value="none" {% if product.discount_type == 'none' %}selected{% endif %}>None</option>
+        <option value="percentage" {% if product.discount_type == 'percentage' %}selected{% endif %}>Percentage (%)</option>
+        <option value="flat" {% if product.discount_type == 'flat' %}selected{% endif %}>Flat (₹)</option>
+      </select>
+    </div>
+    <div>
+      <label class="filter-label">Discount Value</label>
+      <input type="number" step="0.01" name="discount_value" value="{{ product.discount_value|default:'0.00' }}" class="form-control">
+    </div>
+  </div>
+
+  <div class="grid-3" style="gap:14px;margin-bottom:18px;">
+    <div>
+      <label class="filter-label">Fabric *</label>
+      <input type="text" name="fabric" required value="{{ product.fabric|default:'' }}" class="form-control">
+    </div>
+    <div>
+      <label class="filter-label">Colour *</label>
+      <input type="text" name="colour" required value="{{ product.colour|default:'' }}" class="form-control">
+    </div>
+    <div>
+      <label class="filter-label">Regional Style *</label>
+      <input type="text" name="region" required value="{{ product.region|default:'' }}" class="form-control">
+    </div>
+    <div>
+      <label class="filter-label">Design &amp; Work</label>
+      <input type="text" name="design" value="{{ product.design|default:'' }}" class="form-control">
+    </div>
+    <div>
+      <label class="filter-label">Saree Length</label>
+      <input type="text" name="length" value="{{ product.length|default:'5.5 metres saree + 0.8 metres unstitched blouse piece' }}" class="form-control">
+    </div>
+    <div>
+      <label class="filter-label">Blouse Piece Details</label>
+      <input type="text" name="blouse_piece" value="{{ product.blouse_piece|default:'Included (0.8 m matching unstitched blouse piece)' }}" class="form-control">
+    </div>
+  </div>
+
+  <div style="margin-bottom:18px;">
+    <label class="filter-label">Detailed Description *</label>
+    <textarea name="description" rows="4" required class="form-control">{{ product.description|default:'' }}</textarea>
+  </div>
+
+  <div class="grid-2" style="gap:14px;margin-bottom:18px;">
+    <div>
+      <label class="filter-label">Occasions Summary</label>
+      <input type="text" name="occasion" value="{{ product.occasion|default:'' }}" class="form-control">
+    </div>
+    <div>
+      <label class="filter-label">Tags (comma separated)</label>
+      <input type="text" name="tags" value="{{ product.tags|default:'' }}" class="form-control">
+    </div>
+  </div>
+
+  <div style="margin-bottom:18px;">
+    <label class="filter-label">Verification Note</label>
+    <input type="text" name="verification_note" value="{{ product.verification_note|default:'' }}" class="form-control">
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:18px;margin-bottom:24px;padding:14px;background:var(--bg-ivory);border-radius:6px;">
+    <label><input type="checkbox" name="is_active" {% if not product or product.is_active %}checked{% endif %}> Active on Storefront</label>
+    <label><input type="checkbox" name="is_sample" {% if not product or product.is_sample %}checked{% endif %}> Sample Listing (`is_sample`)</label>
+    <label><input type="checkbox" name="is_weave_verified" {% if product.is_weave_verified %}checked{% endif %}> Weave &amp; Fabric Verified</label>
+    <label><input type="checkbox" name="is_bestseller" {% if product.is_bestseller %}checked{% endif %}> Best Seller</label>
+    <label><input type="checkbox" name="is_new_arrival" {% if product.is_new_arrival %}checked{% endif %}> New Arrival</label>
+    <label><input type="checkbox" name="is_featured" {% if product.is_featured %}checked{% endif %}> Featured</label>
+  </div>
+
+  <!-- Multiple Image Upload & Management -->
+  <h3 style="color:var(--maroon);margin-bottom:10px;">Product Photographs</h3>
+  {% if product and product.images.all %}
+    <div class="grid-4" style="margin-bottom:16px;">
+      {% for img in product.images.all %}
+        <div style="border:1px solid var(--border-subtle);padding:8px;border-radius:6px;background:#fff;">
+          <img src="{{ img.src }}" alt="{{ img.alt_text }}" style="width:100%;height:140px;object-fit:cover;border-radius:4px;margin-bottom:8px;">
+          <label style="display:block;font-size:0.78rem;"><input type="radio" name="primary_image_id" value="{{ img.id }}" {% if img.is_primary %}checked{% endif %}> Primary</label>
+          <label style="display:block;font-size:0.78rem;color:#8E1B2B;"><input type="checkbox" name="delete_image_ids" value="{{ img.id }}"> Delete</label>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  <div class="grid-2" style="gap:14px;margin-bottom:24px;">
+    <div>
+      <label class="filter-label">Upload Multiple Image Files</label>
+      <input type="file" name="uploaded_images" multiple accept="image/*" class="form-control">
+    </div>
+    <div>
+      <label class="filter-label">Or Add Image URL</label>
+      <input type="text" name="extra_image_url" placeholder="https://... or /static/..." class="form-control">
+    </div>
+  </div>
+
+  <!-- Multi-Category Assignment -->
+  <h3 style="color:var(--maroon);margin-bottom:10px;">Assign Categories (Multi-Select Across All 5 Dimensions)</h3>
+  <div style="display:grid;gap:16px;margin-bottom:24px;">
+    {% for group_label, cats in grouped_categories.items %}
+      <div style="border:1px solid var(--border-subtle);padding:14px;border-radius:6px;background:#fff;">
+        <div class="filter-label">{{ group_label }}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(190px, 1fr));gap:6px;">
+          {% for cat in cats %}
+            <label style="font-size:0.84rem;display:flex;align-items:center;gap:6px;">
+              <input type="checkbox" name="categories" value="{{ cat.id }}" {% if cat.id in selected_cat_ids %}checked{% endif %}>
+              {{ cat.name }}
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div style="display:flex;gap:12px;justify-content:space-between;">
+    <button type="submit" class="btn btn-primary">Save Saree</button>
+    {% if product %}
+      <button type="submit" formaction="{% url 'dashboard:product_delete' product.id %}" onclick="return confirm('Delete this product permanently?')" class="btn btn-outline btn-sm" style="color:#8E1B2B;border-color:#8E1B2B;">Delete Product</button>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

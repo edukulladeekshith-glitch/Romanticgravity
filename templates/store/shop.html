@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section-pad-sm" style="background:var(--bg-ivory-soft);border-bottom:1px solid var(--border-subtle);">
+  <div class="container">
+    <div class="section-eyebrow">Complete Catalogue</div>
+    <h1 class="section-title">All Luxury Sarees</h1>
+    <p class="section-subtitle">Showing {{ total_count }} curated saree{{ total_count|pluralize }}. Filter seamlessly by fabric, occasion, regional speciality, design, colour, or budget.</p>
+
+    <div class="price-pill-bar" style="margin-top:20px;margin-bottom:0;">
+      <a href="{% url 'store:shop' %}" class="price-pill {% if not active_filters.price_tier %}active{% endif %}">All Budgets</a>
+      {% for slug, label, minp, maxp in price_tiers %}
+        <a href="{% url 'store:shop' %}?price_tier={{ slug }}" class="price-pill {% if active_filters.price_tier == slug %}active{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-pad-sm">
+  <div class="container shop-layout">
+    {% include 'store/partials/filter_sidebar.html' %}
+
+    <div>
+      {% if products %}
+        <div class="grid-3">
+          {% for product in products %}
+            {% include 'store/partials/product_card.html' with product=product %}
+          {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+          <div style="display:flex;justify-content:center;gap:10px;margin-top:32px;">
+            {% if page_obj.has_previous %}
+              <a href="?page={{ page_obj.previous_page_number }}{% if active_filters.sort %}&sort={{ active_filters.sort }}{% endif %}" class="btn btn-outline btn-sm">← Previous</a>
+            {% endif %}
+            <span style="padding:8px 14px;font-size:0.88rem;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+              <a href="?page={{ page_obj.next_page_number }}{% if active_filters.sort %}&sort={{ active_filters.sort }}{% endif %}" class="btn btn-outline btn-sm">Next →</a>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="filter-panel" style="text-align:center;padding:48px 24px;">
+          <h3 style="color:var(--maroon);">No sarees match these exact filters</h3>
+          <p style="color:var(--muted);">Try clearing one or more filters to explore our full saree collection.</p>
+          <a href="{% url 'store:shop' %}" class="btn btn-primary">View All Sarees</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

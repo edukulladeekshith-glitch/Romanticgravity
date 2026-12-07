@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+  {% if razorpay_configured %}
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="section-pad-sm">
+  <div class="container">
+    <div class="section-eyebrow">Secure Checkout</div>
+    <h1 class="section-title" style="margin-bottom:24px;">Delivery &amp; Payment</h1>
+
+    <div class="grid-2" style="grid-template-columns:1.35fr 1fr;gap:30px;align-items:start;">
+      <form id="checkoutForm" class="filter-panel">
+        {% csrf_token %}
+        <h3 style="color:var(--maroon);margin-bottom:16px;">1. Contact &amp; Shipping Address</h3>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+          <div>
+            <label class="filter-label" for="customer_name">Full Name *</label>
+            <input type="text" id="customer_name" name="customer_name" required value="{{ initial.customer_name|default:'' }}" class="form-control">
+          </div>
+          <div>
+            <label class="filter-label" for="customer_phone">Mobile Number *</label>
+            <input type="tel" id="customer_phone" name="customer_phone" required value="{{ initial.customer_phone|default:'' }}" placeholder="+91 98765 43210" class="form-control">
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <label class="filter-label" for="customer_email">Email Address *</label>
+          <input type="email" id="customer_email" name="customer_email" required value="{{ initial.customer_email|default:'' }}" class="form-control">
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <label class="filter-label" for="delivery_address">Street Address / House / Landmark *</label>
+          <textarea id="delivery_address" name="delivery_address" rows="3" required class="form-control">{{ initial.delivery_address|default:'' }}</textarea>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px;">
+          <div>
+            <label class="filter-label" for="city">City *</label>
+            <input type="text" id="city" name="city" required value="{{ initial.city|default:'' }}" class="form-control">
+          </div>
+          <div>
+            <label class="filter-label" for="state">State *</label>
+            <input type="text" id="state" name="state" required value="{{ initial.state|default:'' }}" class="form-control">
+          </div>
+          <div>
+            <label class="filter-label" for="pin_code">PIN Code *</label>
+            <input type="text" id="pin_code" name="pin_code" required value="{{ initial.pin_code|default:'' }}" placeholder="500001" class="form-control">
+          </div>
+        </div>
+
+        <div style="margin-bottom:22px;">
+          <label class="filter-label" for="order_notes">Order / Gift Notes (Optional)</label>
+          <input type="text" id="order_notes" name="order_notes" placeholder="Blouse tailoring request, gift note, delivery preference..." class="form-control">
+        </div>
+
+        <h3 style="color:var(--maroon);margin-bottom:12px;">2. Payment Method</h3>
+        <div style="display:grid;gap:10px;margin-bottom:20px;">
+          <label style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid var(--border-subtle);border-radius:6px;cursor:pointer;">
+            <input type="radio" name="payment_method" value="cod" {% if not razorpay_configured %}checked{% endif %}>
+            <div>
+              <strong>Cash on Delivery (COD)</strong>
+              <div style="font-size:0.82rem;color:var(--muted);">Pay in cash or UPI upon delivery. Instant confirmation.</div>
+            </div>
+          </label>
+
+          <label style="display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid var(--border-subtle);border-radius:6px;cursor:pointer;">
+            <input type="radio" name="payment_method" value="razorpay" {% if razorpay_configured %}checked{% endif %}>
+            <div>
+              <strong>Online Payment (Razorpay — UPI / Cards / Netbanking)</strong>
+              <div style="font-size:0.82rem;color:var(--muted);">
+                {% if razorpay_configured %}
+                  Server-side verified Razorpay checkout widget.
+                {% else %}
+                  Configure <code>RAZORPAY_KEY_ID</code> &amp; <code>RAZORPAY_KEY_SECRET</code> in <code>.env</code> to enable live/test Razorpay checkout.
+                {% endif %}
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <div id="checkoutError" class="alert alert-error" style="display:none;"></div>
+
+        <button type="submit" id="placeOrderBtn" class="btn btn-primary" style="width:100%;padding:15px;">
+          Complete Order · ₹<span id="btnTotalDisplay">{{ totals.final_total|floatformat:2 }}</span>
+        </button>
+      </form>
+
+      <!-- Order Summary & Discount Code -->
+      <aside class="filter-panel">
+        <h3 style="color:var(--maroon);margin-bottom:16px;">Order Summary</h3>
+        <div style="display:grid;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border-subtle);">
+          {% for item in totals.items %}
+            <div style="display:flex;gap:10px;align-items:center;">
+              <img src="{{ item.product.primary_image_src }}" alt="{{ item.product.name }}" style="width:52px;height:66px;object-fit:cover;border-radius:4px;border:1px solid var(--border-subtle);">
+              <div style="flex:1;">
+                <div style="font-size:0.9rem;font-weight:600;">{{ item.product.name }}</div>
+                <div style="font-size:0.78rem;color:var(--muted);">Qty: {{ item.quantity }}</div>
+              </div>
+              <div style="font-weight:700;font-size:0.92rem;">₹{{ item.line_total|floatformat:2 }}</div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <!-- Discount Code -->
+        <div style="margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border-subtle);">
+          <label class="filter-label" for="discountCodeInput">Discount Code</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="discountCodeInput" placeholder="e.g. HERITAGE10" class="form-control" style="text-transform:uppercase;">
+            <button type="button" id="applyDiscountBtn" class="btn btn-outline btn-sm">Apply</button>
+          </div>
+          <div id="discountStatusMsg" style="font-size:0.82rem;margin-top:6px;"></div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:6px;">Sample codes: <code>HERITAGE10</code>, <code>SILK500</code>, <code>WELCOME150</code></div>
+        </div>
+
+        <div style="display:grid;gap:8px;font-size:0.94rem;">
+          <div style="display:flex;justify-content:space-between;">
+            <span>Subtotal</span>
+            <span>₹<span id="summarySubtotal">{{ totals.subtotal|floatformat:2 }}</span></span>
+          </div>
+          <div id="summaryDiscountRow" style="display:none;justify-content:space-between;color:#144D3A;">
+            <span>Discount (<span id="summaryDiscountCode"></span>)</span>
+            <span>− ₹<span id="summaryDiscountAmount">0.00</span></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>Shipping</span>
+            <span id="summaryShipping">{% if totals.shipping_amount == 0 %}Complimentary{% else %}₹{{ totals.shipping_amount|floatformat:2 }}{% endif %}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:1.22rem;font-weight:700;color:var(--maroon);padding-top:10px;border-top:1px solid var(--border-subtle);">
+            <span>Final Total</span>
+            <span>₹<span id="summaryFinalTotal">{{ totals.final_total|floatformat:2 }}</span></span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const applyBtn = document.getElementById('applyDiscountBtn');
+  const codeInput = document.getElementById('discountCodeInput');
+  const statusMsg = document.getElementById('discountStatusMsg');
+  const checkoutForm = document.getElementById('checkoutForm');
+  const errBox = document.getElementById('checkoutError');
+  const submitBtn = document.getElementById('placeOrderBtn');
+
+  let appliedCode = '';
+
+  function updateTotalsUI(data) {
+    const discRow = document.getElementById('summaryDiscountRow');
+    if (data.discount_amount > 0) {
+      discRow.style.display = 'flex';
+      document.getElementById('summaryDiscountCode').textContent = data.code;
+      document.getElementById('summaryDiscountAmount').textContent = data.discount_amount.toFixed(2);
+    } else {
+      discRow.style.display = 'none';
+    }
+    document.getElementById('summaryShipping').textContent =
+      data.shipping_amount === 0 ? 'Complimentary' : `₹${data.shipping_amount.toFixed(2)}`;
+    document.getElementById('summaryFinalTotal').textContent = data.final_total.toFixed(2);
+    document.getElementById('btnTotalDisplay').textContent = data.final_total.toFixed(2);
+  }
+
+  if (applyBtn) {
+    applyBtn.addEventListener('click', async () => {
+      const code = codeInput.value.trim();
+      const res = await fetch('/api/checkout/validate-discount/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json();
+      statusMsg.textContent = data.message;
+      statusMsg.style.color = data.ok ? '#144D3A' : '#8E1B2B';
+      appliedCode = data.ok ? data.code : '';
+      updateTotalsUI(data);
+    });
+  }
+
+  if (checkoutForm) {
+    checkoutForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errBox.style.display = 'none';
+      submitBtn.disabled = true;
+
+      const formData = new FormData(checkoutForm);
+      const payload = Object.fromEntries(formData.entries());
+      payload.discount_code = appliedCode || codeInput.value.trim();
+
+      try {
+        const res = await fetch('/api/checkout/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        if (!data.ok) {
+          errBox.textContent = data.message || 'Unable to process order.';
+          errBox.style.display = 'block';
+          submitBtn.disabled = false;
+          return;
+        }
+
+        if (data.payment_method === 'cod') {
+          window.location.href = data.confirmation_url;
+          return;
+        }
+
+        if (typeof Razorpay === 'undefined') {
+          errBox.textContent = 'Razorpay checkout script could not load. Please check your connection or use COD.';
+          errBox.style.display = 'block';
+          submitBtn.disabled = false;
+          return;
+        }
+
+        const rzp = new Razorpay({
+          key: data.razorpay_key_id,
+          amount: data.amount_paise,
+          currency: 'INR',
+          name: '{{ site_settings.brand_name|escapejs }}',
+          description: `Order ${data.order_number}`,
+          order_id: data.razorpay_order_id,
+          prefill: {
+            name: data.customer_name,
+            email: data.customer_email,
+            contact: data.customer_phone,
+          },
+          theme: { color: '#641C32' },
+          handler: async function (response) {
+            const verifyRes = await fetch('/api/checkout/verify-payment/', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+              body: JSON.stringify({
+                order_number: data.order_number,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (verifyData.ok) {
+              window.location.href = verifyData.confirmation_url;
+            } else {
+              errBox.textContent = verifyData.message || 'Payment verification failed.';
+              errBox.style.display = 'block';
+              submitBtn.disabled = false;
+            }
+          },
+          modal: {
+            ondismiss: function () {
+              submitBtn.disabled = false;
+            },
+          },
+        });
+        rzp.open();
+      } catch {
+        errBox.textContent = 'Network error during checkout. Please try again.';
+        errBox.style.display = 'block';
+        submitBtn.disabled = false;
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

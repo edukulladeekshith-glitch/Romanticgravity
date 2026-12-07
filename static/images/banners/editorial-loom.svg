@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 620" role="img" aria-label="Artisan Looms of India">
+  <defs>
+    <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B2F23"/>
+      <stop offset="55%" stop-color="#144D3A"/>
+      <stop offset="100%" stop-color="#812C43"/>
+    </linearGradient>
+    <pattern id="heroPattern" width="64" height="64" patternUnits="userSpaceOnUse">
+      <circle cx="32" cy="32" r="16" fill="none" stroke="#C6A15B" stroke-width="0.9" opacity="0.22"/>
+      <polygon points="32,12 40,32 32,52 24,32" fill="#C6A15B" opacity="0.12"/>
+    </pattern>
+  </defs>
+  <rect width="1400" height="620" fill="url(#heroGrad)"/>
+  <rect width="1400" height="620" fill="url(#heroPattern)"/>
+  <!-- Draping Silk Curves -->
+  <path d="M820 0 C920 210, 1080 390, 1400 540 L1400 0 Z" fill="#0B2F23" opacity="0.55"/>
+  <path d="M940 0 C1020 180, 1180 340, 1400 430 L1400 0 Z" fill="#C6A15B" opacity="0.16"/>
+  <rect x="28" y="28" width="1344" height="564" fill="none" stroke="#C6A15B" stroke-width="1.5" opacity="0.55"/>
+  <text x="90" y="255" font-family="Georgia, serif" font-size="46" fill="#FAF6EF" opacity="0.18">Artisan Looms of India</text>
+  <text x="90" y="305" font-family="Arial, sans-serif" font-size="16" letter-spacing="4" fill="#C6A15B" opacity="0.35">TIMELESS CRAFT &amp; ROYAL ZARI</text>
+</svg>

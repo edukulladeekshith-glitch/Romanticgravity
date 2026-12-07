@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" role="img" aria-label="Narayanpet Crimson &amp; Gold Temple Border Co">
+  <defs>
+    <linearGradient id="silkGrad_pat_SAR_123_1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8E1B2B"/>
+      <stop offset="45%" stop-color="#580D18"/>
+      <stop offset="75%" stop-color="#8E1B2B"/>
+      <stop offset="100%" stop-color="#580D18"/>
+    </linearGradient>
+    
+        <pattern id="pat_SAR_123_1" width="36" height="36" patternUnits="userSpaceOnUse">
+          <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#D4AF6A" stroke-width="1.2" opacity="0.42"/>
+          <circle cx="18" cy="18" r="2.2" fill="#D4AF6A" opacity="0.35"/>
+        </pattern>
+  </defs>
+  
+        <!-- Ivory Studio Backdrop -->
+        <rect width="600" height="750" fill="#FAF6EF"/>
+        <rect x="18" y="18" width="564" height="714" fill="none" stroke="#C6A15B" stroke-width="1.4" opacity="0.6"/>
+        <!-- Pleated Saree Drape Silhouette -->
+        <path d="M90 60 C210 35, 390 35, 510 60 L540 670 C400 695, 200 695, 60 670 Z" fill="url(#silkGrad_pat_SAR_123_1)"/>
+        <path d="M90 60 C210 35, 390 35, 510 60 L540 670 C400 695, 200 695, 60 670 Z" fill="url(#pat_SAR_123_1)"/>
+        <!-- Flowing Pleat Shadows -->
+        <path d="M180 55 L155 680" stroke="#580D18" stroke-width="26" opacity="0.22"/>
+        <path d="M250 50 L235 685" stroke="#580D18" stroke-width="18" opacity="0.18"/>
+        <path d="M330 50 L335 685" stroke="#D4AF6A" stroke-width="2" opacity="0.25"/>
+        <path d="M415 55 L440 680" stroke="#580D18" stroke-width="22" opacity="0.2"/>
+        <!-- Zari Gold Bottom & Side Borders -->
+        <rect x="64" y="595" width="472" height="58" fill="#580D18" opacity="0.92"/>
+        <rect x="64" y="598" width="472" height="5" fill="#D4AF6A" opacity="0.88"/>
+        <rect x="64" y="644" width="472" height="5" fill="#D4AF6A" opacity="0.88"/>
+        <polyline points="0,595 12,581 24,595 24,595 36,581 48,595 48,595 60,581 72,595 72,595 84,581 96,595 96,595 108,581 120,595 120,595 132,581 144,595 144,595 156,581 168,595 168,595 180,581 192,595 192,595 204,581 216,595 216,595 228,581 240,595 240,595 252,581 264,595 264,595 276,581 288,595 288,595 300,581 312,595 312,595 324,581 336,595 336,595 348,581 360,595 360,595 372,581 384,595 384,595 396,581 408,595 408,595 420,581 432,595 432,595 444,581 456,595 456,595 468,581 480,595 480,595 492,581 504,595 504,595 516,581 528,595 528,595 540,581 552,595 552,595 564,581 576,595 576,595 588,581 600,595" fill="none" stroke="#D4AF6A" stroke-width="1.8" opacity="0.85"/>
+        <!-- Pallu Diagonal Fold -->
+        <path d="M310 52 L512 60 L530 340 L375 310 Z" fill="#580D18" opacity="0.72"/>
+        <path d="M310 52 L512 60 L530 340 L375 310 Z" fill="url(#pat_SAR_123_1)" opacity="0.85"/>
+        <line x1="310" y1="52" x2="375" y2="310" stroke="#D4AF6A" stroke-width="3" opacity="0.9"/>
+        
+  <!-- Bottom Editorial Caption Plate -->
+  <rect x="34" y="655" width="532" height="64" rx="4" fill="#292321" fill-opacity="0.86" stroke="#C6A15B" stroke-width="1"/>
+  <text x="300" y="680" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#FAF6EF">Narayanpet Crimson &amp; Gold Temple Border Co</text>
+  <text x="300" y="702" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" letter-spacing="2" fill="#C6A15B">Cotton · Narayanpet · DRAPE & ZARI BORDER VIEW</text>
+  <!-- Clear SAMPLE Watermark -->
+  <g transform="translate(300,320) rotate(-24)">
+    <rect x="-185" y="-22" width="370" height="44" rx="22" fill="#292321" fill-opacity="0.48" stroke="#C6A15B" stroke-opacity="0.7" stroke-width="1.2"/>
+    <text x="0" y="6" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" letter-spacing="2.5" fill="#FAF6EF" fill-opacity="0.92">SAMPLE – REPLACE BEFORE LAUNCH</text>
+  </g>
+</svg>

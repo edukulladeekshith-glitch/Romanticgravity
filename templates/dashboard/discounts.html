@@ -1,0 +1,116 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block dash_content %}
+<div class="section-eyebrow">Promotions &amp; Analytics</div>
+<h1 class="section-title" style="font-size:2rem;margin-bottom:20px;">Discount Codes</h1>
+
+<div class="grid-2" style="grid-template-columns:1fr 1.4fr;gap:24px;align-items:start;">
+  <form method="post" class="filter-panel">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="save">
+    {% if edit_dc %}<input type="hidden" name="discount_id" value="{{ edit_dc.id }}">{% endif %}
+    <h3 style="color:var(--maroon);margin-bottom:14px;">{% if edit_dc %}Edit Code: {{ edit_dc.code }}{% else %}Create Discount Code{% endif %}</h3>
+
+    <div style="margin-bottom:12px;">
+      <label class="filter-label">Code *</label>
+      <input type="text" name="code" required value="{{ edit_dc.code|default:'' }}" placeholder="FESTIVE15" style="text-transform:uppercase;" class="form-control">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label class="filter-label">Description</label>
+      <input type="text" name="description" value="{{ edit_dc.description|default:'' }}" class="form-control">
+    </div>
+    <div class="grid-2" style="gap:10px;margin-bottom:12px;">
+      <div>
+        <label class="filter-label">Discount Type</label>
+        <select name="discount_type" class="form-select">
+          <option value="percentage" {% if edit_dc.discount_type == 'percentage' %}selected{% endif %}>Percentage (%)</option>
+          <option value="flat" {% if edit_dc.discount_type == 'flat' %}selected{% endif %}>Flat Amount (₹)</option>
+        </select>
+      </div>
+      <div>
+        <label class="filter-label">Value *</label>
+        <input type="number" step="0.01" name="discount_value" required value="{{ edit_dc.discount_value|default:'10' }}" class="form-control">
+      </div>
+    </div>
+    <div class="grid-2" style="gap:10px;margin-bottom:12px;">
+      <div>
+        <label class="filter-label">Min Order (₹)</label>
+        <input type="number" step="0.01" name="min_order_amount" value="{{ edit_dc.min_order_amount|default:'0' }}" class="form-control">
+      </div>
+      <div>
+        <label class="filter-label">Max Uses (optional)</label>
+        <input type="number" name="max_uses" value="{{ edit_dc.max_uses|default:'' }}" class="form-control">
+      </div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label class="filter-label">Expires On (YYYY-MM-DD, optional)</label>
+      <input type="date" name="expires_at" value="{% if edit_dc.expires_at %}{{ edit_dc.expires_at|date:'Y-m-d' }}{% endif %}" class="form-control">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label class="filter-label">Restrict to Categories (optional)</label>
+      <select name="applicable_categories" multiple class="form-select" style="height:110px;">
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if edit_dc and c in edit_dc.applicable_categories.all %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="margin-bottom:14px;">
+      <label class="filter-label">Restrict to Products (optional)</label>
+      <select name="applicable_products" multiple class="form-select" style="height:90px;">
+        {% for p in products %}
+          <option value="{{ p.id }}" {% if edit_dc and p in edit_dc.applicable_products.all %}selected{% endif %}>{{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <label style="display:block;margin-bottom:16px;"><input type="checkbox" name="is_active" {% if not edit_dc or edit_dc.is_active %}checked{% endif %}> Active</label>
+    <div style="display:flex;gap:8px;">
+      <button type="submit" class="btn btn-primary btn-sm">Save Code</button>
+      {% if edit_dc %}<a href="{% url 'dashboard:discounts' %}" class="btn btn-outline btn-sm">Cancel</a>{% endif %}
+    </div>
+  </form>
+
+  <div>
+    <table class="dash-table" style="margin-bottom:24px;">
+      <thead><tr><th>Code</th><th>Offer</th><th>Min Order</th><th>Uses</th><th>Saved</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for dc in codes %}
+          <tr>
+            <td><strong>{{ dc.code }}</strong></td>
+            <td>{% if dc.discount_type == 'percentage' %}{{ dc.discount_value|floatformat:0 }}%{% else %}₹{{ dc.discount_value|floatformat:0 }}{% endif %}</td>
+            <td>₹{{ dc.min_order_amount|floatformat:0 }}</td>
+            <td>{{ dc.total_uses }}{% if dc.max_uses %} / {{ dc.max_uses }}{% endif %}</td>
+            <td>₹{{ dc.total_discounted|default:0|floatformat:0 }}</td>
+            <td>{% if dc.is_active %}Active{% else %}Paused{% endif %}</td>
+            <td style="display:flex;gap:6px;">
+              <a href="{% url 'dashboard:discounts' %}?edit={{ dc.id }}" class="btn btn-outline btn-sm">Edit</a>
+              <form method="post" style="margin:0;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="discount_id" value="{{ dc.id }}">
+                <button type="submit" onclick="return confirm('Delete {{ dc.code }}?')" class="btn btn-sm" style="color:#8E1B2B;background:none;">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h3 style="color:var(--maroon);margin-bottom:10px;">Recent Discount Usage</h3>
+    <table class="dash-table">
+      <thead><tr><th>Code</th><th>Order</th><th>Discounted</th><th>Used At</th></tr></thead>
+      <tbody>
+        {% for u in recent_usages %}
+          <tr>
+            <td><strong>{{ u.discount_code.code }}</strong></td>
+            <td><a href="{% url 'dashboard:order_detail' u.order.order_number %}">{{ u.order.order_number }}</a></td>
+            <td>₹{{ u.amount_discounted|floatformat:2 }}</td>
+            <td>{{ u.used_at|date:"d M Y, h:i A" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" style="color:var(--muted);">No discount usages recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

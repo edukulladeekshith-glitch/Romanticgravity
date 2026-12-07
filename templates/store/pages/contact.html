@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section-pad">
+  <div class="container grid-2" style="gap:40px;align-items:start;">
+    <div>
+      <div class="section-eyebrow">Saree Concierge</div>
+      <h1 class="section-title" style="margin-bottom:12px;">Contact Us</h1>
+      <p style="color:var(--muted);margin-bottom:24px;">Need bridal trousseau styling, bulk festive gifting guidance, or order support? Write to us or message our WhatsApp concierge directly.</p>
+
+      <div class="filter-panel" style="margin-bottom:20px;">
+        <p style="margin:0 0 10px;"><strong>Boutique Address:</strong><br>{{ site_settings.store_address }}</p>
+        <p style="margin:0 0 10px;"><strong>Email:</strong> {{ site_settings.contact_email }}</p>
+        <p style="margin:0 0 14px;"><strong>Phone:</strong> {{ site_settings.contact_phone }}</p>
+        <a href="https://wa.me/{{ whatsapp_clean_number }}?text=Namaste!%20I%20have%20an%20enquiry%20for%20your%20saree%20atelier." target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">Message on WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="filter-panel">
+      <h3 style="color:var(--maroon);margin-bottom:16px;">Send an Enquiry</h3>
+      <form method="post" action="{% url 'store:contact' %}">
+        {% csrf_token %}
+        <div style="margin-bottom:14px;">
+          <label class="filter-label" for="c_name">Full Name *</label>
+          <input type="text" id="c_name" name="name" required class="form-control">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+          <div>
+            <label class="filter-label" for="c_email">Email *</label>
+            <input type="email" id="c_email" name="email" required class="form-control">
+          </div>
+          <div>
+            <label class="filter-label" for="c_phone">Phone / WhatsApp</label>
+            <input type="text" id="c_phone" name="phone" class="form-control">
+          </div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="filter-label" for="c_subject">Subject *</label>
+          <input type="text" id="c_subject" name="subject" required class="form-control" placeholder="e.g. Bridal Trousseau Enquiry">
+        </div>
+        <div style="margin-bottom:18px;">
+          <label class="filter-label" for="c_msg">Message *</label>
+          <textarea id="c_msg" name="message" rows="4" required class="form-control"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Submit Enquiry</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

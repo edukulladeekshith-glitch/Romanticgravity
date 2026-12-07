@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section-pad">
+  <div class="container" style="max-width:860px;">
+    <div class="section-eyebrow">Store Policies</div>
+    <h1 class="section-title" style="margin-bottom:20px;">{{ policy_title }}</h1>
+    <div class="filter-panel" style="padding:32px;">
+      {% if policy_key == 'shipping' %}
+        <p>{{ site_settings.shipping_info_text }}</p>
+        <p>Orders above <strong>₹{{ site_settings.free_shipping_threshold }}</strong> qualify for complimentary pan-India shipping. Orders below this threshold carry a standard shipping fee of <strong>₹{{ site_settings.shipping_fee }}</strong>.</p>
+        <p>Once dispatched, tracking details can be checked anytime on our <a href="{% url 'orders:track_order' %}" style="color:var(--maroon);text-decoration:underline;">Track Order</a> page.</p>
+      {% elif policy_key == 'returns' %}
+        <p>{{ site_settings.return_policy_text }}</p>
+        <p>To initiate a return or exchange, contact {{ site_settings.contact_email }} or reach us via WhatsApp with your Order ID and unboxing photographs within 48 hours of delivery for transit-damage claims.</p>
+      {% elif policy_key == 'privacy' %}
+        <p>{{ site_settings.brand_name }} respects your privacy. Personal details (name, phone number, email, and delivery address) are used strictly to process orders, provide tracking updates, and assist you with concierge enquiries.</p>
+        <p>Payment processing via Razorpay is handled through encrypted server-verified checkout widgets; card/UPI secrets are never stored on our servers or exposed in frontend code.</p>
+      {% else %}
+        <p>By browsing and placing orders on {{ site_settings.brand_name }}, you agree to provide accurate delivery and contact information. All prices are in Indian Rupees (INR).</p>
+        <p>Notice: Catalogue items marked with the <strong>SAMPLE</strong> badge are demonstration listings and must be replaced with verified inventory prior to commercial launch.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

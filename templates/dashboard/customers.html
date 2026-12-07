@@ -1,0 +1,56 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block dash_content %}
+<div class="section-eyebrow">CRM &amp; Concierge</div>
+<h1 class="section-title" style="font-size:2rem;margin-bottom:20px;">Customers &amp; Inquiries</h1>
+
+<div class="grid-2" style="gap:24px;align-items:start;">
+  <div>
+    <h3 style="color:var(--maroon);margin-bottom:12px;">Registered Customer Profiles ({{ profiles|length }})</h3>
+    <div style="display:grid;gap:12px;">
+      {% for p in profiles %}
+        <form method="post" class="filter-panel">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="update_profile">
+          <input type="hidden" name="profile_id" value="{{ p.id }}">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <input type="text" name="full_name" value="{{ p.full_name }}" class="form-control" placeholder="Full Name">
+            <input type="text" name="phone" value="{{ p.phone }}" class="form-control" placeholder="Phone">
+            <input type="text" name="city" value="{{ p.city }}" class="form-control" placeholder="City">
+            <input type="text" name="state" value="{{ p.state }}" class="form-control" placeholder="State">
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="text" name="notes" value="{{ p.notes }}" placeholder="VIP / styling notes..." class="form-control">
+            <button type="submit" class="btn btn-outline btn-sm">Save</button>
+          </div>
+        </form>
+      {% empty %}
+        <div class="filter-panel">No registered customers yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div>
+    <h3 style="color:var(--maroon);margin-bottom:12px;">Contact Inquiries</h3>
+    <div style="display:grid;gap:12px;">
+      {% for inq in inquiries %}
+        <div class="filter-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong>{{ inq.subject }}</strong>
+            <form method="post" style="margin:0;">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="resolve_inquiry">
+              <input type="hidden" name="inquiry_id" value="{{ inq.id }}">
+              <button type="submit" class="btn btn-outline btn-sm">{% if inq.is_resolved %}Resolved ✓{% else %}Mark Resolved{% endif %}</button>
+            </form>
+          </div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:6px;">{{ inq.name }} · {{ inq.email }} {{ inq.phone }}</div>
+          <p style="margin:0;font-size:0.88rem;">{{ inq.message }}</p>
+        </div>
+      {% empty %}
+        <div class="filter-panel">No contact inquiries yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

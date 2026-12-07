@@ -1,0 +1,66 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block dash_content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+  <div>
+    <div class="section-eyebrow">Order Inspection</div>
+    <h1 class="section-title" style="font-size:2rem;">{{ order.order_number }}</h1>
+  </div>
+  <a href="{% url 'dashboard:orders' %}" class="btn btn-outline btn-sm">← All Orders</a>
+</div>
+
+<div class="grid-2" style="gap:24px;align-items:start;">
+  <div class="filter-panel">
+    <h3 style="color:var(--maroon);margin-bottom:12px;">Customer &amp; Delivery</h3>
+    <p style="font-size:0.92rem;">
+      <strong>Name:</strong> {{ order.customer_name }}<br>
+      <strong>Email:</strong> {{ order.customer_email }}<br>
+      <strong>Phone:</strong> {{ order.customer_phone }}<br>
+      <strong>Address:</strong> {{ order.delivery_address }}, {{ order.city }}, {{ order.state }} – {{ order.pin_code }}<br>
+      {% if order.order_notes %}<strong>Notes:</strong> {{ order.order_notes }}<br>{% endif %}
+    </p>
+
+    <h3 style="color:var(--maroon);margin:18px 0 10px;">Line Items</h3>
+    <table class="dash-table">
+      <thead><tr><th>Saree</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for item in order.items.all %}
+          <tr>
+            <td>{{ item.product_name }} ({{ item.product_sku }})</td>
+            <td>{{ item.quantity }}</td>
+            <td>₹{{ item.price_at_purchase|floatformat:2 }}</td>
+            <td>₹{{ item.line_total|floatformat:2 }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="filter-panel">
+    <h3 style="color:var(--maroon);margin-bottom:12px;">Fulfilment &amp; Payment</h3>
+    <p style="font-size:0.92rem;">
+      <strong>Payment Method:</strong> {{ order.get_payment_method_display }}<br>
+      <strong>Payment Status:</strong> {{ order.get_payment_status_display }}<br>
+      {% if order.razorpay_order_id %}<strong>Razorpay Order ID:</strong> <code>{{ order.razorpay_order_id }}</code><br>{% endif %}
+      {% if order.razorpay_payment_id %}<strong>Razorpay Payment ID:</strong> <code>{{ order.razorpay_payment_id }}</code><br>{% endif %}
+      <strong>Subtotal:</strong> ₹{{ order.subtotal|floatformat:2 }}<br>
+      <strong>Discount:</strong> − ₹{{ order.discount_amount|floatformat:2 }} ({{ order.discount_code_text|default:'None' }})<br>
+      <strong>Shipping:</strong> ₹{{ order.shipping_amount|floatformat:2 }}<br>
+      <strong style="font-size:1.1rem;color:var(--maroon);">Final Total: ₹{{ order.final_total|floatformat:2 }}</strong>
+    </p>
+
+    <form method="post" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border-subtle);">
+      {% csrf_token %}
+      <label class="filter-label">Update Fulfilment Status</label>
+      <div style="display:flex;gap:10px;">
+        <select name="status" class="form-select">
+          {% for val, lbl in status_choices %}
+            <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ lbl }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Update</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

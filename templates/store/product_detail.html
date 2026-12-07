@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section-pad-sm">
+  <div class="container">
+    <nav style="font-size:0.82rem;color:var(--muted);margin-bottom:20px;">
+      <a href="{% url 'store:home' %}">Home</a> /
+      <a href="{% url 'store:shop' %}">All Sarees</a> /
+      <span style="color:var(--maroon);">{{ product.name }}</span>
+    </nav>
+
+    <div class="pdp-grid">
+      <!-- Gallery Carousel -->
+      <div>
+        <div class="pdp-main-img">
+          <img id="pdpMainImage" src="{{ product.primary_image_src }}" alt="{{ product.name }}">
+        </div>
+        {% if product_images %}
+          <div class="pdp-thumbs">
+            {% for img in product_images %}
+              <button type="button" class="pdp-thumb {% if forloop.first %}active{% endif %}" data-pdp-thumb data-src="{{ img.src }}">
+                <img src="{{ img.src }}" alt="{{ img.alt_text|default:product.name }}" style="width:100%;height:100%;object-fit:cover;">
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Product Specifications & Actions -->
+      <div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          {% if product.is_sample %}
+            <span class="pill-badge pill-sample">SAMPLE – Replace Before Launch</span>
+          {% endif %}
+          {% if product.is_weave_verified %}
+            <span class="pill-badge pill-verified">Verified Weave &amp; Fabric</span>
+          {% else %}
+            <span class="pill-badge" style="background:var(--bg-ivory-soft);color:var(--maroon);border:1px solid var(--gold);">Craft Verification Pending</span>
+          {% endif %}
+        </div>
+
+        <div class="product-meta-line">{{ product.fabric }} · SKU: {{ product.sku }}</div>
+        <h1 style="font-size:clamp(1.9rem,3vw,2.6rem);color:var(--maroon);margin-bottom:12px;">{{ product.name }}</h1>
+
+        <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:14px;">
+          <span style="font-size:1.75rem;font-weight:700;color:var(--maroon);">₹{{ product.effective_price|floatformat:2 }}</span>
+          {% if product.original_price %}
+            <span class="price-original" style="font-size:1.1rem;">₹{{ product.original_price|floatformat:2 }}</span>
+            <span class="pill-badge pill-discount">{{ product.discount_percent }}% OFF</span>
+          {% endif %}
+        </div>
+
+        <p style="font-size:0.86rem;font-weight:600;color:{% if product.in_stock %}#144D3A{% else %}#8E1B2B{% endif %};margin-bottom:16px;">
+          Availability: {{ product.availability_label }}
+        </p>
+
+        <p style="color:var(--charcoal);margin-bottom:18px;">{{ product.description }}</p>
+
+        {% if product.verification_note %}
+          <div class="alert alert-info" style="font-size:0.82rem;">
+            <strong>Provenance Note:</strong> {{ product.verification_note }}
+          </div>
+        {% endif %}
+
+        <!-- Add to Cart & Buy Now -->
+        <form action="{% url 'orders:cart_add' %}" method="post" style="margin-bottom:14px;">
+          {% csrf_token %}
+          <input type="hidden" name="product_id" value="{{ product.id }}">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px;">
+            <label for="pdpQty" style="font-size:0.86rem;font-weight:600;">Quantity:</label>
+            <input type="number" id="pdpQty" name="quantity" value="1" min="1" max="{{ product.stock|default:1 }}" class="form-control" style="width:90px;">
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;">
+            <button type="submit" class="btn btn-primary" style="flex:1;min-width:170px;" {% if not product.in_stock %}disabled{% endif %}>Add to Shopping Bag</button>
+            <button type="submit" name="buy_now" value="1" class="btn btn-gold" style="flex:1;min-width:170px;" {% if not product.in_stock %}disabled{% endif %}>Buy Now</button>
+          </div>
+        </form>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+          <a href="{{ whatsapp_product_url }}" target="_blank" rel="noopener" class="btn btn-whatsapp" style="flex:1;">Order via WhatsApp</a>
+          <button type="button" class="btn btn-outline" data-wishlist-toggle data-product-id="{{ product.id }}">
+            {% if product.id in wishlist_product_ids %}♥ Saved in Wishlist{% else %}♡ Save to Wishlist{% endif %}
+          </button>
+        </div>
+
+        <!-- Specifications Table -->
+        <table class="spec-table">
+          <tr><th>Fabric</th><td>{{ product.fabric }}</td></tr>
+          <tr><th>Saree Length</th><td>{{ product.length }}</td></tr>
+          <tr><th>Blouse Piece</th><td>{{ product.blouse_piece }}</td></tr>
+          <tr><th>Colour</th><td>{{ product.colour }}</td></tr>
+          <tr><th>Design &amp; Work</th><td>{{ product.design }}</td></tr>
+          <tr><th>Regional Style</th><td>{{ product.region }}{% if not product.is_weave_verified %} (Unverified / Style Reference){% endif %}</td></tr>
+          {% if product.occasion %}<tr><th>Recommended Occasions</th><td>{{ product.occasion }}</td></tr>{% endif %}
+        </table>
+
+        {% if product_categories %}
+          <div style="margin-top:16px;">
+            <span style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);display:block;margin-bottom:8px;">Assigned Collections &amp; Categories</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              {% for cat in product_categories %}
+                <a href="{{ cat.get_absolute_url }}" style="padding:5px 12px;border:1px solid var(--border-subtle);border-radius:999px;font-size:0.76rem;background:#fff;">{{ cat.name }}</a>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if related_products %}
+<section class="section-pad" style="background:var(--bg-ivory-soft);border-top:1px solid var(--border-subtle);">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Similar Collections</div>
+        <h2 class="section-title">You May Also Cherish</h2>
+      </div>
+    </div>
+    <div class="grid-4">
+      {% for rel in related_products %}
+        {% include 'store/partials/product_card.html' with product=rel %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

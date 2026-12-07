@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section-pad">
+  <div class="container" style="max-width:480px;">
+    <div class="filter-panel" style="padding:32px;">
+      <div class="section-eyebrow">Patron Access</div>
+      <h1 class="section-title" style="font-size:2rem;margin-bottom:8px;">Sign In</h1>
+      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:20px;">Access your saved wishlist, order history, and faster checkout.</p>
+
+      <form method="post" action="{% url 'orders:login' %}">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <div style="margin-bottom:14px;">
+          <label class="filter-label" for="id_username">Email or Username</label>
+          <input type="text" id="id_username" name="username" required class="form-control">
+        </div>
+        <div style="margin-bottom:18px;">
+          <label class="filter-label" for="id_password">Password</label>
+          <input type="password" id="id_password" name="password" required class="form-control">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+      </form>
+
+      <div style="margin-top:18px;text-align:center;font-size:0.88rem;color:var(--muted);">
+        New to {{ site_settings.brand_name }}? <a href="{% url 'orders:register' %}" style="color:var(--maroon);font-weight:700;text-decoration:underline;">Create an Account</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

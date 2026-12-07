@@ -1,0 +1,49 @@
+<article class="product-card">
+  <div class="product-media">
+    <a href="{{ product.get_absolute_url }}">
+      <img src="{{ product.primary_image_src }}" alt="{{ product.name }}" loading="lazy">
+    </a>
+    <div class="product-badges">
+      {% if product.discount_percent > 0 %}
+        <span class="pill-badge pill-discount">{{ product.discount_percent }}% OFF</span>
+      {% endif %}
+      {% if product.is_sample %}
+        <span class="pill-badge pill-sample">SAMPLE</span>
+      {% elif product.is_weave_verified %}
+        <span class="pill-badge pill-verified">Verified Craft</span>
+      {% endif %}
+    </div>
+    <button
+      type="button"
+      class="wishlist-float-btn {% if product.id in wishlist_product_ids %}active{% endif %}"
+      data-wishlist-toggle
+      data-product-id="{{ product.id }}"
+      aria-label="Save {{ product.name }} to wishlist"
+      aria-pressed="{% if product.id in wishlist_product_ids %}true{% else %}false{% endif %}"
+    >♥</button>
+  </div>
+
+  <div class="product-body">
+    <div class="product-meta-line">{{ product.fabric }} · {{ product.region }}</div>
+    <h3 class="product-title">
+      <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+    </h3>
+
+    <div class="product-price-row">
+      <span class="price-current">₹{{ product.effective_price|floatformat:0 }}</span>
+      {% if product.original_price %}
+        <span class="price-original">₹{{ product.original_price|floatformat:0 }}</span>
+        <span class="price-off">Save {{ product.discount_percent }}%</span>
+      {% endif %}
+    </div>
+
+    <div style="display:flex;gap:8px;">
+      <a href="{{ product.get_absolute_url }}" class="btn btn-outline btn-sm" style="flex:1;">View Details</a>
+      {% if product.in_stock %}
+        <button type="button" class="btn btn-primary btn-sm" data-ajax-add-cart data-product-id="{{ product.id }}">+ Bag</button>
+      {% else %}
+        <span class="btn btn-sm" style="background:#eee;color:#777;cursor:not-allowed;">Sold Out</span>
+      {% endif %}
+    </div>
+  </div>
+</article>

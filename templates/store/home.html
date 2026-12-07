@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- 3. Hero Banner -->
+<section class="hero-section">
+  {% with hero=hero_banners.0 %}
+    <img src="{% if hero %}{{ hero.image_src }}{% else %}/static/images/banners/hero-luxury-saree.svg{% endif %}" alt="Luxury Indian Saree Showcase" class="hero-bg">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+      <span class="hero-badge">{% if hero and hero.badge_text %}{{ hero.badge_text }}{% else %}HERITAGE LUXURY ATELIER · SAMPLE SHOWCASE{% endif %}</span>
+      <h1 class="hero-title">{% if hero %}{{ hero.title }}{% else %}Elegance Woven in Every Thread{% endif %}</h1>
+      <p class="hero-subtitle">
+        {% if hero and hero.subtitle %}{{ hero.subtitle }}{% else %}Discover curated silk, handloom-inspired cottons, and festive drapes crafted for timeless Indian celebrations.{% endif %}
+      </p>
+      <div class="hero-cta-row">
+        <a href="{% if hero %}{{ hero.cta_url }}{% else %}{% url 'store:shop' %}{% endif %}" class="btn btn-gold">
+          {% if hero and hero.cta_text %}{{ hero.cta_text }}{% else %}Shop Now{% endif %}
+        </a>
+        <a href="{% if hero and hero.secondary_cta_url %}{{ hero.secondary_cta_url }}{% else %}{% url 'store:category_detail' 'premium-silk-collection' %}{% endif %}" class="btn btn-outline-light">
+          {% if hero and hero.secondary_cta_text %}{{ hero.secondary_cta_text }}{% else %}Explore Collection{% endif %}
+        </a>
+      </div>
+    </div>
+  {% endwith %}
+</section>
+
+<!-- 4. Shop by Category -->
+<section class="section-pad">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Curated Fabrics &amp; Editions</div>
+        <h2 class="section-title">Shop by Category</h2>
+        <p class="section-subtitle">Explore our 97 dynamic saree categories spanning pure silks, breathable cottons, regional weaves, and curated price edits.</p>
+      </div>
+      <a href="{% url 'store:shop' %}" class="btn btn-outline btn-sm">Browse All Sarees</a>
+    </div>
+
+    <div class="grid-3">
+      {% for cat in shop_by_category %}
+        <a href="{{ cat.get_absolute_url }}" class="category-card">
+          <div class="category-card-media">
+            <img src="{{ cat.banner_src }}" alt="{{ cat.name }} Sarees" loading="lazy">
+          </div>
+          <div class="category-card-body">
+            <div class="product-meta-line">{{ cat.get_group_display }}</div>
+            <h3 class="category-card-title">{{ cat.name }}</h3>
+            <div class="category-card-meta">{{ cat.active_count }} curated drape{{ cat.active_count|pluralize }}</div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 5. Best Sellers Section -->
+<section class="section-pad" style="background:var(--bg-ivory-soft);border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Most Admired Drapes</div>
+        <h2 class="section-title">Best Sellers</h2>
+      </div>
+      <a href="{% url 'store:category_detail' 'best-sellers' %}" class="btn btn-outline btn-sm">View All Best Sellers</a>
+    </div>
+    <div class="grid-4">
+      {% for product in bestsellers %}
+        {% include 'store/partials/product_card.html' with product=product %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 6. New Arrivals Section -->
+<section class="section-pad">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Fresh From The Atelier</div>
+        <h2 class="section-title">New Arrivals</h2>
+      </div>
+      <a href="{% url 'store:category_detail' 'new-arrivals' %}" class="btn btn-outline btn-sm">Explore New Arrivals</a>
+    </div>
+    <div class="grid-4">
+      {% for product in new_arrivals %}
+        {% include 'store/partials/product_card.html' with product=product %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 7. Exclusive Collections Section -->
+<section class="section-pad" style="background:var(--bg-ivory-soft);border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Limited Runs &amp; Signature Craft</div>
+        <h2 class="section-title">Exclusive Collections</h2>
+      </div>
+      <a href="{% url 'store:category_detail' 'exclusive-collection' %}" class="btn btn-outline btn-sm">Shop Exclusive</a>
+    </div>
+    <div class="grid-4">
+      {% for product in exclusive_products %}
+        {% include 'store/partials/product_card.html' with product=product %}
+      {% endfor %}
+    </div>
+
+    <div style="margin-top:34px;">
+      <p class="section-eyebrow">Shop By Budget Tier</p>
+      <div class="price-pill-bar">
+        {% for slug, label, minp, maxp in price_tiers %}
+          <a href="{% url 'store:shop' %}?price_tier={{ slug }}" class="price-pill">{{ label }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Regional Saree Specialities Section -->
+<section class="section-pad">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">India’s Weaving Heritage</div>
+        <h2 class="section-title">Regional Saree Specialities</h2>
+        <p class="section-subtitle">Explore styles inspired by Kanchipuram, Banaras, Paithani, Gadwal, Pochampally Ikat, Kasavu, and more.</p>
+      </div>
+      <a href="{% url 'store:category_detail' 'handloom' %}" class="btn btn-outline btn-sm">All Regional Craft</a>
+    </div>
+    <div class="grid-4">
+      {% for cat in regional_specialities %}
+        <a href="{{ cat.get_absolute_url }}" class="category-card">
+          <div class="category-card-body" style="padding:22px;">
+            <div class="product-meta-line">Regional Speciality</div>
+            <h3 class="category-card-title">{{ cat.name }}</h3>
+            <p style="font-size:0.84rem;color:var(--muted);margin:6px 0 10px;">{{ cat.description|truncatewords:14 }}</p>
+            <span style="font-size:0.78rem;font-weight:700;color:var(--maroon);">Explore {{ cat.active_count }} Sarees →</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 9. Shop by Occasion Section -->
+<section class="section-pad" style="background:var(--bg-ivory-soft);border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Dressed For Every Milestone</div>
+        <h2 class="section-title">Shop by Occasion</h2>
+      </div>
+      <a href="{% url 'store:category_detail' 'festival-wear' %}" class="btn btn-outline btn-sm">All Occasions</a>
+    </div>
+    <div class="grid-3">
+      {% for cat in occasion_cards %}
+        <a href="{{ cat.get_absolute_url }}" class="category-card">
+          <div class="category-card-body" style="padding:24px;">
+            <div class="product-meta-line">Occasion Edit</div>
+            <h3 class="category-card-title">{{ cat.name }}</h3>
+            <p style="font-size:0.86rem;color:var(--muted);margin:8px 0 12px;">{{ cat.description|truncatewords:16 }}</p>
+            <span style="font-size:0.8rem;font-weight:700;color:var(--burgundy);">Shop {{ cat.name }} →</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 10. Premium Silk Collection Section -->
+<section class="section-pad">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Heirloom Lustre</div>
+        <h2 class="section-title">Premium Silk Collection</h2>
+      </div>
+      <a href="{% url 'store:category_detail' 'premium-silk-collection' %}" class="btn btn-outline btn-sm">View Silk Collection</a>
+    </div>
+    <div class="grid-4">
+      {% for product in premium_silk_products %}
+        {% include 'store/partials/product_card.html' with product=product %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 11. Brand Story Section -->
+<section class="section-pad story-band">
+  <div class="container grid-2" style="align-items:center;">
+    <div>
+      <div class="section-eyebrow" style="color:var(--gold);">Our Heritage Philosophy</div>
+      <h2 style="font-size:clamp(2rem,3.4vw,2.9rem);margin-bottom:16px;">Elegance Woven in Every Thread</h2>
+      <p style="color:rgba(250,246,239,0.9);margin-bottom:16px;">
+        At {{ site_settings.brand_name }}, every drape is selected with reverence for Indian textile heritage — balancing luminous zari artistry, refined colour palettes, and contemporary comfort.
+      </p>
+      <p style="color:rgba(250,246,239,0.82);font-size:0.92rem;margin-bottom:24px;">
+        Transparency matters: sample entries displayed on this storefront are clearly marked until replaced with verified weaving provenance and studio photography prior to launch.
+      </p>
+      <a href="{% url 'store:about' %}" class="btn btn-gold">Read Our Story</a>
+    </div>
+    <div style="border:1px solid var(--gold);border-radius:8px;overflow:hidden;">
+      <img src="{% if editorial_banner %}{{ editorial_banner.image_src }}{% else %}/static/images/banners/editorial-loom.svg{% endif %}" alt="Artisan Loom Craftsmanship" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- 12. Customer Testimonials -->
+<section class="section-pad">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Patron Reflections (Sample Reviews)</div>
+        <h2 class="section-title">Loved Across Celebrations</h2>
+      </div>
+    </div>
+    <div class="grid-3">
+      {% for t in testimonials %}
+        <div class="testimonial-card">
+          <div style="color:var(--gold);font-size:1rem;margin-bottom:10px;">★★★★★</div>
+          <p style="font-style:italic;color:var(--charcoal);margin:0 0 16px;">“{{ t.quote }}”</p>
+          <div style="font-weight:700;color:var(--maroon);">{{ t.customer_name }}{% if t.city %} · {{ t.city }}{% endif %}</div>
+          {% if t.product_title %}<div style="font-size:0.78rem;color:var(--muted);">{{ t.product_title }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 13. Instagram-Style Gallery -->
+<section class="section-pad" style="background:var(--bg-ivory-soft);border-top:1px solid var(--border-subtle);">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">{{ site_settings.instagram_handle }}</div>
+        <h2 class="section-title">Draped in Luxury · Atelier Lookbook</h2>
+      </div>
+      <a href="{% url 'store:shop' %}" class="btn btn-outline btn-sm">Shop The Lookbook</a>
+    </div>
+    <div class="grid-6">
+      {% for item in gallery_products %}
+        <a href="{{ item.get_absolute_url }}" style="border:1px solid var(--gold-soft);border-radius:6px;overflow:hidden;aspect-ratio:4/5;background:#fff;">
+          <img src="{{ item.primary_image_src }}" alt="{{ item.name }}" style="width:100%;height:100%;object-fit:cover;" loading="lazy">
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 14. Newsletter Subscription -->
+<section class="section-pad" style="background:var(--maroon-dark);color:var(--bg-ivory);border-top:1px solid var(--gold);">
+  <div class="container" style="max-width:720px;text-align:center;">
+    <div class="section-eyebrow" style="color:var(--gold);">Private Atelier Circle</div>
+    <h2 style="color:var(--bg-ivory);font-size:2.2rem;margin-bottom:10px;">Receive Early Access to Limited Weaves</h2>
+    <p style="color:rgba(250,246,239,0.84);margin-bottom:24px;">Be the first to preview seasonal bridal edits, festive drops, and exclusive patron privileges.</p>
+    <form id="newsletterForm" action="{% url 'store:api_newsletter' %}" method="post" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      {% csrf_token %}
+      <input type="email" name="email" required placeholder="Enter your email address" class="form-control" style="max-width:380px;">
+      <button type="submit" class="btn btn-gold">Subscribe</button>
+    </form>
+    <p id="newsletterMsg" style="margin-top:12px;font-size:0.88rem;min-height:20px;"></p>
+  </div>
+</section>
+{% endblock %}

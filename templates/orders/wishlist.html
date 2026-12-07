@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section-pad-sm">
+  <div class="container">
+    <div class="section-eyebrow">Saved Treasures</div>
+    <h1 class="section-title" style="margin-bottom:24px;">My Wishlist</h1>
+
+    {% if wishlist_items %}
+      <div class="grid-4">
+        {% for w in wishlist_items %}
+          {% include 'store/partials/product_card.html' with product=w.product %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="filter-panel" style="text-align:center;padding:52px 24px;max-width:580px;margin:20px auto;">
+        <h3 style="color:var(--maroon);">Your Wishlist is Empty</h3>
+        <p style="color:var(--muted);margin-bottom:20px;">Tap the heart icon on any saree to save your favourites for weddings, festivals, and gifting.</p>
+        <a href="{% url 'store:shop' %}" class="btn btn-primary">Explore Sarees</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section-pad-sm">
+  <div class="container" style="max-width:960px;">
+    <div class="section-eyebrow">Order History</div>
+    <h1 class="section-title" style="margin-bottom:24px;">My Orders</h1>
+
+    {% if orders %}
+      <div style="display:grid;gap:16px;">
+        {% for order in orders %}
+          <div class="filter-panel">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--bg-ivory-soft);">
+              <div>
+                <strong style="color:var(--maroon);font-size:1.1rem;">{{ order.order_number }}</strong>
+                <div style="font-size:0.82rem;color:var(--muted);">Placed on {{ order.created_at|date:"d M Y, h:i A" }}</div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:center;">
+                <span class="pill-badge pill-sample">{{ order.get_status_display }}</span>
+                <span class="pill-badge" style="background:var(--bg-ivory-soft);color:var(--maroon);border:1px solid var(--gold);">{{ order.get_payment_status_display }}</span>
+                <strong style="color:var(--maroon);font-size:1.05rem;">₹{{ order.final_total|floatformat:2 }}</strong>
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div style="font-size:0.9rem;color:var(--charcoal);">
+                {% for item in order.items.all %}
+                  {{ item.quantity }}× {{ item.product_name }}{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+              </div>
+              <a href="{% url 'orders:order_confirmation' order.order_number %}" class="btn btn-outline btn-sm">View Details</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="filter-panel" style="text-align:center;padding:48px 24px;">
+        <h3 style="color:var(--maroon);">You haven’t placed any orders yet</h3>
+        <a href="{% url 'store:shop' %}" class="btn btn-primary" style="margin-top:12px;">Explore Sarees</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

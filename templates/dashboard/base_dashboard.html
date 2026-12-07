@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Store Admin Dashboard · {{ site_settings.brand_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/luxury.css' %}">
+  <style>
+    .dash-shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+    .dash-sidebar { background: var(--maroon-dark); color: var(--bg-ivory); padding: 24px 16px; border-right: 2px solid var(--gold); }
+    .dash-nav { display: grid; gap: 6px; margin-top: 22px; }
+    .dash-link { padding: 10px 14px; border-radius: 4px; font-size: 0.88rem; color: rgba(250,246,239,0.88); transition: all 0.18s ease; }
+    .dash-link:hover, .dash-link.active { background: var(--maroon); color: var(--gold); border-left: 3px solid var(--gold); }
+    .dash-main { padding: 28px 32px; background: var(--bg-ivory); }
+    .dash-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--border-subtle); border-radius: 6px; overflow: hidden; }
+    .dash-table th, .dash-table td { padding: 11px 12px; border-bottom: 1px solid var(--bg-ivory-soft); text-align: left; font-size: 0.88rem; vertical-align: middle; }
+    .dash-table th { background: var(--bg-ivory-soft); color: var(--maroon); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; }
+    .kpi-card { background: #fff; border: 1px solid var(--border-subtle); border-radius: 6px; padding: 18px; }
+    .kpi-val { font-family: var(--font-serif); font-size: 2rem; font-weight: 700; color: var(--maroon); line-height: 1.1; }
+    @media (max-width: 960px) { .dash-shell { grid-template-columns: 1fr; } .dash-main { padding: 20px; } }
+  </style>
+</head>
+<body>
+  <div class="dash-shell">
+    <aside class="dash-sidebar">
+      <div class="font-serif" style="font-size:1.55rem;color:var(--gold);font-weight:700;">{{ site_settings.brand_name }}</div>
+      <div style="font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;color:rgba(250,246,239,0.7);">Store Admin Atelier</div>
+
+      <nav class="dash-nav">
+        <a href="{% url 'dashboard:overview' %}" class="dash-link">Overview</a>
+        <a href="{% url 'dashboard:products' %}" class="dash-link">Products &amp; Inventory</a>
+        <a href="{% url 'dashboard:categories' %}" class="dash-link">Categories (97+)</a>
+        <a href="{% url 'dashboard:banners' %}" class="dash-link">Banners &amp; Featured</a>
+        <a href="{% url 'dashboard:orders' %}" class="dash-link">Orders &amp; Fulfilment</a>
+        <a href="{% url 'dashboard:discounts' %}" class="dash-link">Discount Codes</a>
+        <a href="{% url 'dashboard:customers' %}" class="dash-link">Customers &amp; Inquiries</a>
+        <a href="{% url 'dashboard:settings' %}" class="dash-link">Business &amp; WhatsApp Settings</a>
+        <hr style="border-color:rgba(198,161,91,0.25);width:100%;">
+        <a href="{% url 'store:home' %}" class="dash-link" target="_blank">View Storefront ↗</a>
+        <form action="{% url 'dashboard:logout' %}" method="post" style="margin-top:8px;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-light btn-sm" style="width:100%;">Sign Out</button>
+        </form>
+      </nav>
+    </aside>
+
+    <main class="dash-main">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% block dash_content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

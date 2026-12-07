@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section-pad-sm">
+  <div class="container">
+    <div class="section-eyebrow">Your Selection</div>
+    <h1 class="section-title" style="margin-bottom:24px;">Shopping Bag</h1>
+
+    {% if totals.items %}
+      <div class="grid-2" style="grid-template-columns:1.5fr 1fr;align-items:start;gap:28px;">
+        <div style="display:grid;gap:14px;">
+          {% for item in totals.items %}
+            <div class="filter-panel" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
+              <a href="{{ item.product.get_absolute_url }}" style="width:96px;height:120px;border:1px solid var(--border-subtle);border-radius:4px;overflow:hidden;flex-shrink:0;">
+                <img src="{{ item.product.primary_image_src }}" alt="{{ item.product.name }}" style="width:100%;height:100%;object-fit:cover;">
+              </a>
+              <div style="flex:1;min-width:200px;">
+                <div class="product-meta-line">{{ item.product.fabric }} · SKU: {{ item.product.sku }}</div>
+                <h3 style="margin:0 0 6px;font-size:1.25rem;"><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h3>
+                <div style="font-weight:700;color:var(--maroon);">₹{{ item.unit_price|floatformat:2 }} each</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <form action="{% url 'orders:cart_update' %}" method="post" style="display:flex;align-items:center;gap:6px;">
+                  {% csrf_token %}
+                  <input type="hidden" name="product_id" value="{{ item.product_id }}">
+                  <button type="submit" name="quantity" value="{{ item.quantity|add:'-1' }}" class="btn btn-outline btn-sm" aria-label="Decrease quantity">−</button>
+                  <span style="min-width:28px;text-align:center;font-weight:700;">{{ item.quantity }}</span>
+                  <button type="submit" name="quantity" value="{{ item.quantity|add:'1' }}" class="btn btn-outline btn-sm" aria-label="Increase quantity">+</button>
+                </form>
+                <form action="{% url 'orders:cart_remove' %}" method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="product_id" value="{{ item.product_id }}">
+                  <button type="submit" class="btn btn-sm" style="background:none;color:var(--burgundy);text-decoration:underline;text-transform:none;">Remove</button>
+                </form>
+              </div>
+              <div style="font-weight:700;font-size:1.08rem;color:var(--charcoal);min-width:95px;text-align:right;">
+                ₹{{ item.line_total|floatformat:2 }}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <aside class="filter-panel">
+          <h3 style="color:var(--maroon);margin-bottom:16px;">Order Summary</h3>
+          <div style="display:grid;gap:10px;font-size:0.94rem;padding-bottom:14px;border-bottom:1px solid var(--border-subtle);">
+            <div style="display:flex;justify-content:space-between;">
+              <span>Subtotal ({{ totals.item_count }} item{{ totals.item_count|pluralize }})</span>
+              <strong>₹{{ totals.subtotal|floatformat:2 }}</strong>
+            </div>
+            {% if cart.product_savings > 0 %}
+              <div style="display:flex;justify-content:space-between;color:#144D3A;">
+                <span>Catalogue Savings</span>
+                <strong>− ₹{{ cart.product_savings|floatformat:2 }}</strong>
+              </div>
+            {% endif %}
+            <div style="display:flex;justify-content:space-between;">
+              <span>Estimated Shipping</span>
+              <strong>{% if totals.shipping_amount == 0 %}Complimentary{% else %}₹{{ totals.shipping_amount|floatformat:2 }}{% endif %}</strong>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:1.2rem;font-weight:700;color:var(--maroon);margin:16px 0 20px;">
+            <span>Total</span>
+            <span>₹{{ totals.final_total|floatformat:2 }}</span>
+          </div>
+          <div style="display:grid;gap:10px;">
+            <a href="{% url 'orders:checkout' %}" class="btn btn-primary">Proceed to Checkout</a>
+            <a href="{{ whatsapp_cart_url }}" target="_blank" rel="noopener" class="btn btn-whatsapp">Order Bag via WhatsApp</a>
+            <a href="{% url 'store:shop' %}" class="btn btn-outline btn-sm">Continue Browsing</a>
+          </div>
+        </aside>
+      </div>
+    {% else %}
+      <div class="filter-panel" style="text-align:center;padding:56px 24px;max-width:620px;margin:20px auto;">
+        <h2 style="color:var(--maroon);margin-bottom:10px;">Your Shopping Bag is Empty</h2>
+        <p style="color:var(--muted);margin-bottom:24px;">Discover pure silks, airy cottons, and handcrafted regional drapes curated for every celebration.</p>
+        <a href="{% url 'store:shop' %}" class="btn btn-primary">Explore All Sarees</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

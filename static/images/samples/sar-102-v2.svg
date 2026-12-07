@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" role="img" aria-label="Swarna Rekha Banarasi Brocade Silk Saree">
+  <defs>
+    <linearGradient id="silkGrad_pat_SAR_102_2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8E1B2B"/>
+      <stop offset="45%" stop-color="#580D18"/>
+      <stop offset="75%" stop-color="#8E1B2B"/>
+      <stop offset="100%" stop-color="#580D18"/>
+    </linearGradient>
+    
+    <pattern id="pat_SAR_102_2" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M24 12 L29 22 L24 32 L19 22 Z" fill="#D4AF6A" opacity="0.32"/>
+      <circle cx="24" cy="22" r="2.2" fill="#D4AF6A" opacity="0.55"/>
+      <circle cx="6" cy="6" r="1.2" fill="#D4AF6A" opacity="0.28"/>
+    </pattern>
+  </defs>
+  
+        <rect width="600" height="750" fill="#580D18"/>
+        <rect x="20" y="20" width="560" height="710" fill="url(#silkGrad_pat_SAR_102_2)" stroke="#D4AF6A" stroke-width="2"/>
+        <rect x="42" y="42" width="516" height="666" fill="url(#pat_SAR_102_2)" stroke="#D4AF6A" stroke-width="1.2" opacity="0.95"/>
+        <!-- Ornate Pallu Medallion -->
+        <circle cx="300" cy="340" r="145" fill="#580D18" opacity="0.72" stroke="#D4AF6A" stroke-width="2.5"/>
+        <circle cx="300" cy="340" r="118" fill="none" stroke="#D4AF6A" stroke-width="1.2" stroke-dasharray="6 4"/>
+        <circle cx="300" cy="340" r="82" fill="none" stroke="#D4AF6A" stroke-width="1.8"/>
+        <polygon points="300,238 338,340 300,442 262,340" fill="none" stroke="#D4AF6A" stroke-width="1.8" opacity="0.9"/>
+        <polygon points="198,340 300,302 402,340 300,378" fill="none" stroke="#D4AF6A" stroke-width="1.8" opacity="0.9"/>
+        <circle cx="300" cy="340" r="24" fill="#D4AF6A" opacity="0.85"/>
+        <!-- Zari Pallu Stripes -->
+        <rect x="42" y="540" width="516" height="12" fill="#D4AF6A" opacity="0.8"/>
+        <rect x="42" y="564" width="516" height="5" fill="#D4AF6A" opacity="0.6"/>
+        <rect x="42" y="582" width="516" height="18" fill="#580D18" opacity="0.85"/>
+        <polyline points="0,540 12,526 24,540 24,540 36,526 48,540 48,540 60,526 72,540 72,540 84,526 96,540 96,540 108,526 120,540 120,540 132,526 144,540 144,540 156,526 168,540 168,540 180,526 192,540 192,540 204,526 216,540 216,540 228,526 240,540 240,540 252,526 264,540 264,540 276,526 288,540 288,540 300,526 312,540 312,540 324,526 336,540 336,540 348,526 360,540 360,540 372,526 384,540 384,540 396,526 408,540 408,540 420,526 432,540 432,540 444,526 456,540 456,540 468,526 480,540 480,540 492,526 504,540 504,540 516,526 528,540 528,540 540,526 552,540 552,540 564,526 576,540 576,540 588,526 600,540" fill="none" stroke="#D4AF6A" stroke-width="1.8" opacity="0.85"/>
+        
+  <!-- Bottom Editorial Caption Plate -->
+  <rect x="34" y="655" width="532" height="64" rx="4" fill="#292321" fill-opacity="0.86" stroke="#C6A15B" stroke-width="1"/>
+  <text x="300" y="680" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#FAF6EF">Swarna Rekha Banarasi Brocade Silk Saree</text>
+  <text x="300" y="702" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" letter-spacing="2" fill="#C6A15B">Banarasi Silk · Banarasi · SIGNATURE PALLU SHOWCASE</text>
+  <!-- Clear SAMPLE Watermark -->
+  <g transform="translate(300,320) rotate(-24)">
+    <rect x="-185" y="-22" width="370" height="44" rx="22" fill="#292321" fill-opacity="0.48" stroke="#C6A15B" stroke-opacity="0.7" stroke-width="1.2"/>
+    <text x="0" y="6" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" letter-spacing="2.5" fill="#FAF6EF" fill-opacity="0.92">SAMPLE – REPLACE BEFORE LAUNCH</text>
+  </g>
+</svg>

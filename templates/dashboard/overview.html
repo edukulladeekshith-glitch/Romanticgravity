@@ -1,0 +1,79 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block dash_content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+  <div>
+    <div class="section-eyebrow">Executive Summary</div>
+    <h1 class="section-title" style="font-size:2.1rem;">Store Dashboard Overview</h1>
+  </div>
+  <a href="{% url 'dashboard:product_add' %}" class="btn btn-primary btn-sm">+ Add New Saree</a>
+</div>
+
+{% if stats.sample_products > 0 %}
+  <div class="alert alert-warning">
+    <strong>Pre-Launch Notice:</strong> {{ stats.sample_products }} sample saree(s) are currently marked <code>is_sample=True</code>. Replace or deactivate them in <a href="{% url 'dashboard:products' %}?sample=1" style="text-decoration:underline;font-weight:700;">Products</a> before live launch.
+  </div>
+{% endif %}
+
+<div class="grid-4" style="margin-bottom:28px;">
+  <div class="kpi-card">
+    <div class="section-eyebrow">Total Revenue</div>
+    <div class="kpi-val">₹{{ stats.total_revenue|floatformat:0 }}</div>
+    <div style="font-size:0.8rem;color:var(--muted);">{{ stats.total_orders }} total orders</div>
+  </div>
+  <div class="kpi-card">
+    <div class="section-eyebrow">Pending Fulfilment</div>
+    <div class="kpi-val">{{ stats.pending_orders }}</div>
+    <div style="font-size:0.8rem;color:var(--muted);">Pending / Processing</div>
+  </div>
+  <div class="kpi-card">
+    <div class="section-eyebrow">Catalogue Sarees</div>
+    <div class="kpi-val">{{ stats.total_products }}</div>
+    <div style="font-size:0.8rem;color:var(--muted);">{{ stats.active_categories }} active categories</div>
+  </div>
+  <div class="kpi-card">
+    <div class="section-eyebrow">Active Promos</div>
+    <div class="kpi-val">{{ stats.active_discounts }}</div>
+    <div style="font-size:0.8rem;color:var(--muted);">{{ stats.open_inquiries }} open inquiries</div>
+  </div>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <div>
+    <h3 style="color:var(--maroon);margin-bottom:12px;">Recent Orders</h3>
+    <table class="dash-table">
+      <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for o in recent_orders %}
+          <tr>
+            <td><a href="{% url 'dashboard:order_detail' o.order_number %}" style="color:var(--maroon);font-weight:700;">{{ o.order_number }}</a></td>
+            <td>{{ o.customer_name }}</td>
+            <td>₹{{ o.final_total|floatformat:0 }}</td>
+            <td>{{ o.get_status_display }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" style="color:var(--muted);">No orders placed yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div>
+    <h3 style="color:var(--maroon);margin-bottom:12px;">Low Stock Alert (≤ 5)</h3>
+    <table class="dash-table">
+      <thead><tr><th>SKU</th><th>Saree</th><th>Stock</th></tr></thead>
+      <tbody>
+        {% for p in low_stock_list %}
+          <tr>
+            <td>{{ p.sku }}</td>
+            <td><a href="{% url 'dashboard:product_edit' p.id %}" style="color:var(--maroon);">{{ p.name|truncatechars:36 }}</a></td>
+            <td><strong>{{ p.stock }}</strong></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" style="color:var(--muted);">All active sarees are well stocked.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block dash_content %}
+<div class="section-eyebrow">Homepage Merchandising</div>
+<h1 class="section-title" style="font-size:2rem;margin-bottom:20px;">Banners &amp; Featured Collections</h1>
+
+<div class="grid-2" style="gap:24px;align-items:start;">
+  <form method="post" enctype="multipart/form-data" class="filter-panel">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="save">
+    <h3 style="color:var(--maroon);margin-bottom:14px;">Add Homepage Banner</h3>
+    <div style="margin-bottom:12px;">
+      <label class="filter-label">Headline Title *</label>
+      <input type="text" name="title" required class="form-control">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label class="filter-label">Subtitle</label>
+      <textarea name="subtitle" rows="2" class="form-control"></textarea>
+    </div>
+    <div class="grid-2" style="gap:10px;margin-bottom:12px;">
+      <div>
+        <label class="filter-label">Slot</label>
+        <select name="slot" class="form-select">
+          {% for val, lbl in slot_choices %}<option value="{{ val }}">{{ lbl }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="filter-label">Display Order</label>
+        <input type="number" name="display_order" value="1" class="form-control">
+      </div>
+    </div>
+    <div class="grid-2" style="gap:10px;margin-bottom:12px;">
+      <div>
+        <label class="filter-label">Primary CTA Text</label>
+        <input type="text" name="cta_text" value="Shop Now" class="form-control">
+      </div>
+      <div>
+        <label class="filter-label">Primary CTA URL</label>
+        <input type="text" name="cta_url" value="/shop/" class="form-control">
+      </div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label class="filter-label">Upload Banner Image</label>
+      <input type="file" name="image" accept="image/*" class="form-control">
+    </div>
+    <div style="margin-bottom:14px;">
+      <label class="filter-label">Or Image URL</label>
+      <input type="text" name="image_url" placeholder="/static/images/banners/hero-luxury-saree.svg" class="form-control">
+    </div>
+    <label style="display:block;margin-bottom:16px;"><input type="checkbox" name="is_active" checked> Active</label>
+    <button type="submit" class="btn btn-primary btn-sm">Save Banner</button>
+  </form>
+
+  <div>
+    <h3 style="color:var(--maroon);margin-bottom:12px;">Active Banners</h3>
+    <div style="display:grid;gap:12px;margin-bottom:28px;">
+      {% for b in banners %}
+        <div class="filter-panel" style="display:flex;gap:14px;align-items:center;">
+          <img src="{{ b.image_src }}" alt="{{ b.title }}" style="width:120px;height:68px;object-fit:cover;border-radius:4px;">
+          <div style="flex:1;">
+            <strong>{{ b.title }}</strong>
+            <div style="font-size:0.78rem;color:var(--muted);">{{ b.get_slot_display }} · Order {{ b.display_order }}</div>
+          </div>
+          <form method="post" style="margin:0;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="banner_id" value="{{ b.id }}">
+            <button type="submit" class="btn btn-outline btn-sm">Delete</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+
+    <h3 style="color:var(--maroon);margin-bottom:10px;">Featured Collections Showcase</h3>
+    <p style="font-size:0.86rem;color:var(--muted);">Toggle featured status on any collection or category inside <a href="{% url 'dashboard:categories' %}" style="color:var(--maroon);text-decoration:underline;">Categories</a>.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      {% for col in featured_collections %}
+        <span class="pill-badge {% if col.is_featured %}pill-verified{% else %}pill-sample{% endif %}">{{ col.name }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

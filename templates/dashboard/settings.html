@@ -1,0 +1,24 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block dash_content %}
+<div class="section-eyebrow">Storefront Configuration</div>
+<h1 class="section-title" style="font-size:2rem;margin-bottom:10px;">Business, WhatsApp &amp; Policy Settings</h1>
+<p style="color:var(--muted);margin-bottom:22px;">Replace all placeholder brand, contact, WhatsApp, and policy details here before launching live.</p>
+
+<form method="post" class="filter-panel" style="max-width:860px;">
+  {% csrf_token %}
+  <div style="display:grid;gap:16px;">
+    {% for s in settings_list %}
+      <div>
+        <label class="filter-label" for="id_set_{{ s.key }}">{{ s.label }} <code style="text-transform:none;">({{ s.key }})</code></label>
+        {% if s.value|length > 100 or 'text' in s.key %}
+          <textarea id="id_set_{{ s.key }}" name="setting_{{ s.key }}" rows="3" class="form-control">{{ s.value }}</textarea>
+        {% else %}
+          <input type="text" id="id_set_{{ s.key }}" name="setting_{{ s.key }}" value="{{ s.value }}" class="form-control">
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+  <button type="submit" class="btn btn-primary" style="margin-top:20px;">Save Business Settings</button>
+</form>
+{% endblock %}

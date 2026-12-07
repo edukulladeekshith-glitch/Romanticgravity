@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section-pad">
+  <div class="container" style="max-width:520px;">
+    <div class="filter-panel" style="padding:32px;">
+      <div class="section-eyebrow">Join The Atelier</div>
+      <h1 class="section-title" style="font-size:2rem;margin-bottom:8px;">Create Account</h1>
+      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:20px;">Save your favourite drapes, track deliveries, and manage your profile.</p>
+
+      <form method="post" action="{% url 'orders:register' %}">
+        {% csrf_token %}
+        <div style="margin-bottom:14px;">
+          <label class="filter-label" for="r_name">Full Name *</label>
+          <input type="text" id="r_name" name="full_name" required class="form-control">
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="filter-label" for="r_email">Email Address *</label>
+          <input type="email" id="r_email" name="email" required class="form-control">
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="filter-label" for="r_phone">Mobile Number</label>
+          <input type="tel" id="r_phone" name="phone" class="form-control">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;">
+          <div>
+            <label class="filter-label" for="r_pw">Password *</label>
+            <input type="password" id="r_pw" name="password" required minlength="6" class="form-control">
+          </div>
+          <div>
+            <label class="filter-label" for="r_pw2">Confirm Password *</label>
+            <input type="password" id="r_pw2" name="confirm_password" required minlength="6" class="form-control">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+      </form>
+
+      <div style="margin-top:18px;text-align:center;font-size:0.88rem;color:var(--muted);">
+        Already registered? <a href="{% url 'orders:login' %}" style="color:var(--maroon);font-weight:700;text-decoration:underline;">Sign In</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
